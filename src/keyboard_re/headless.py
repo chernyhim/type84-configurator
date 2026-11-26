@@ -105,8 +105,7 @@ def apply_profile_file(
             confirm_callback=lambda summary: True,
             current_state=state,
         )
-        diff = getattr(result, "diff", None)
-        changed = list(diff.changed_subsystems()) if diff is not None else []
+        changed = _changed_subsystems(result)
         if result.status == ExecutionStatus.SUCCESS:
             return outcome("applied", f"Профиль «{name}» применён", changed)
         if result.status == ExecutionStatus.NO_CHANGES:
@@ -123,6 +122,15 @@ def apply_profile_file(
             except Exception:
                 pass
         lock.release()
+
+
+def _changed_subsystems(result: Any) -> List[str]:
+    """ProfileDiff.changed_subsystems (a property). Bookkeeping only: never turns a finished write into an error."""
+    try:
+        diff = getattr(result, "diff", None)
+        return list(diff.changed_subsystems) if diff is not None else []
+    except Exception:
+        return []
 
 
 def cmd_apply_profile(args: Any) -> int:

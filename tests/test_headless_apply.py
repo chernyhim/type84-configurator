@@ -36,10 +36,19 @@ class FakeTransport:
 
 @dataclass
 class FakeDiff:
+    """Mirrors ProfileDiff: changed_subsystems is a property."""
     names: List[str] = field(default_factory=list)
 
+    @property
     def changed_subsystems(self) -> List[str]:
         return self.names
+
+
+def test_fake_diff_matches_real_profile_diff() -> None:
+    from keyboard_re.profile_manager import ProfileDiff
+
+    assert isinstance(ProfileDiff.__dict__["changed_subsystems"], property)
+    assert isinstance(FakeDiff.__dict__["changed_subsystems"], property)
 
 
 @dataclass
