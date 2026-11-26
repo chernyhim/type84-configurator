@@ -8,6 +8,7 @@ version = "1.0.0-rc1"
 description = "Reverse engineering and protocol analysis tools for IO by Red Square Type 84 Magnetic Black"
 readme = "README.md"
 requires-python = ">=3.9"
+dependencies = ["hidapi>=0.14"]
 authors = [
     { name = "Reverse Engineering Team" }
 ]
