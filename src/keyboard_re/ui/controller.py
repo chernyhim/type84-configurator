@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple, Union
 
+from keyboard_re.device_lock import DeviceLock
 from keyboard_re.applicator import (
     ApplyProfileResult,
     ExecutionStatus,
@@ -142,8 +143,11 @@ class AppController:
         self,
         profile_manager: Optional[ProfileManager] = None,
         default_capture_path: Optional[Path] = None,
+        device_lock_factory: Callable[[], DeviceLock] = DeviceLock,
     ) -> None:
         self.profile_manager = profile_manager or ProfileManager()
+        self._device_lock_factory = device_lock_factory
+        self._device_lock: Optional[DeviceLock] = None
         import sys
         base_dir = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[3]))
         self.default_capture_path = default_capture_path or (
@@ -229,6 +233,15 @@ class AppController:
             self.is_connected = True
         else:
             # Physical hardware connection
+            lock = self._device_lock_factory()
+            if not lock.try_acquire():
+                self.is_connected = False
+                self.connection_status_text = (
+                    "Клавиатура занята (Phone Deck меняет профиль), повторите через пару секунд"
+                )
+                self._notify()
+                return False
+            self._device_lock = lock
             try:
                 from keyboard_re.transport.native_hid import NativeHidTransport
                 self.transport = custom_transport or NativeHidTransport()
@@ -238,6 +251,7 @@ class AppController:
                 self.connection_status_text = "Connected (Physical) [0x0C45:0x80D6]"
                 self.is_connected = True
             except Exception as ex:
+                self._release_device_lock()
                 self.is_connected = False
                 self.connection_status_text = f"Connection Failed: {ex}"
                 self._notify()
@@ -262,6 +276,7 @@ class AppController:
             except Exception:
                 pass
 
+        self._release_device_lock()
         self.transport = None
         self.device_state = None
         self.working_profile = None
@@ -275,6 +290,11 @@ class AppController:
         self.primary_selected_led = None
         self.connection_status_text = "Disconnected"
         self._notify()
+
+    def _release_device_lock(self) -> None:
+        if self._device_lock is not None:
+            self._device_lock.release()
+            self._device_lock = None
 
     def discard_all_changes(self) -> None:
         """

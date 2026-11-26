@@ -50,6 +50,10 @@ class KeyboardApp(ctk.CTk):
             self.main_window.cleanup()
         except Exception:
             pass
+        try:
+            self.controller.disconnect()
+        except Exception:
+            pass
         self.destroy()
 
     def run(self) -> None:
