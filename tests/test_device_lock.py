@@ -129,3 +129,10 @@ def test_gui_disconnect_releases_lock(tmp_path: Path, monkeypatch: pytest.Monkey
     other = DeviceLock(p)
     assert other.try_acquire()
     other.release()
+
+
+def test_configurator_check_decode_error_counts_as_not_running() -> None:
+    def garbled() -> str:
+        raise UnicodeDecodeError("cp1251", b"\x98", 0, 1, "undefined")
+
+    assert not is_configurator_running(garbled)

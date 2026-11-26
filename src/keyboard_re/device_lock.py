@@ -88,6 +88,7 @@ def _tasklist() -> str:
         ["tasklist", "/FI", f"IMAGENAME eq {CONFIGURATOR_EXE}", "/NH"],
         capture_output=True,
         text=True,
+        errors="replace",  # tasklist writes the OEM codepage; the name we look for is ASCII
         timeout=10,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     ).stdout
@@ -97,6 +98,6 @@ def is_configurator_running(tasklist: Callable[[], str] = _tasklist) -> bool:
     """True if the packaged GUI (type84-configurator.exe) is running; it predates the lock."""
     try:
         out = tasklist()
-    except (OSError, subprocess.SubprocessError):
+    except (OSError, subprocess.SubprocessError, ValueError):  # ValueError covers UnicodeDecodeError
         return False
     return CONFIGURATOR_EXE in (out or "").lower()
