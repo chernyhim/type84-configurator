@@ -42,6 +42,8 @@ from keyboard_re.protocol.rgb import (
     RGB_EFFECT_CATALOG,
     RGBEffectMeta,
     RGBGlobalConfig,
+    restore_write_only_rgb_fields,
+    simulate_firmware_rgb_readback,
 )
 from keyboard_re.protocol.transport import HidTransport, MockHidTransport
 from keyboard_re.ui.layout_data import (
@@ -1707,7 +1709,7 @@ class AppController:
         if self.is_mock:
             applied_state = self.device_state.clone()
             if self.working_profile.rgb_global:
-                applied_state.rgb_global = copy.deepcopy(self.working_profile.rgb_global)
+                applied_state.rgb_global = simulate_firmware_rgb_readback(self.working_profile.rgb_global)
             if self.working_profile.rgb_matrix:
                 applied_state.rgb_matrix_raw = bytearray(self.working_profile.rgb_matrix)
             if self.working_profile.remap:
@@ -1739,6 +1741,10 @@ class AppController:
                 self.device_state = applied_state
             elif result.execution_result and result.execution_result.readback_state:
                 self.device_state = result.execution_result.readback_state
+
+            self.device_state.rgb_global = restore_write_only_rgb_fields(
+                self.device_state.rgb_global, self.working_profile.rgb_global
+            )
 
             self.recalculate_diff()
             self._notify()

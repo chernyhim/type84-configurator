@@ -74,6 +74,45 @@ def is_effect_fixed_rainbow_readback(effect_id: int) -> bool:
     return effect_id in EFFECTS_WITH_FIXED_RAINBOW_READBACK
 
 
+FIXED_RAINBOW_READBACK_PRIMARY: Tuple[int, int, int] = (255, 255, 255)
+FIXED_RAINBOW_READBACK_COLOR_MODE = 1
+
+
+def simulate_firmware_rgb_readback(written: "RGBGlobalConfig") -> "RGBGlobalConfig":
+    """What AA 13 returns after `written` went out on AA 23 (used by mock mode)."""
+    import copy
+
+    readback = copy.deepcopy(written)
+    if is_effect_fixed_rainbow_readback(written.effect):
+        readback.primary = FIXED_RAINBOW_READBACK_PRIMARY
+        readback.color_mode = FIXED_RAINBOW_READBACK_COLOR_MODE
+    return readback
+
+
+def restore_write_only_rgb_fields(
+    readback: Optional["RGBGlobalConfig"],
+    written: Optional["RGBGlobalConfig"],
+) -> Optional["RGBGlobalConfig"]:
+    """
+    Device baseline after a verified write.
+
+    For fixed-rainbow-readback effects the firmware never reports primary colour or
+    colour mode, so the readback cannot be the baseline for them: the values just
+    written are the only truth we have. Without this every Ripple Spread profile
+    stays "2 changes unsaved" after apply and a colour edit is never detectable.
+    """
+    if readback is None or written is None:
+        return readback
+    if readback.effect != written.effect or not is_effect_fixed_rainbow_readback(written.effect):
+        return readback
+    import copy
+
+    merged = copy.deepcopy(readback)
+    merged.primary = tuple(written.primary)
+    merged.color_mode = written.color_mode
+    return merged
+
+
 def is_custom_effect_readback_equivalent(target_effect: int, readback_effect: int) -> bool:
     """
     Check whether a readback effect mode is equivalent to a target effect mode.
