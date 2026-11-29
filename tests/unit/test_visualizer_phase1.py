@@ -339,3 +339,16 @@ class TestVisualizerPhase1(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_preview_labels_use_truetype_font_with_arrows():
+    """Arrow keys must not render as tofu boxes; full short labels are kept."""
+    from keyboard_re.visualizer import preview
+
+    from pathlib import Path
+
+    font = preview.label_font(10)
+    assert font is not None
+    if Path(r"C:\Windows\Fonts\segoeui.ttf").exists():
+        assert isinstance(font, preview.ImageFont.FreeTypeFont)
+    assert preview.preview_label("L-Shift") == "L-Shift"
