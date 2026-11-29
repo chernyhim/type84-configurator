@@ -42,6 +42,8 @@ from __future__ import annotations
 from typing import Dict, List, Optional
 import customtkinter as ctk
 
+from keyboard_re.ui.i18n import t
+
 from keyboard_re.models.dks import (
     DEFAULT_BREAK_VALUE_1_MM,
     DEFAULT_BREAK_VALUE_2_MM,
@@ -118,7 +120,7 @@ class DKSView(ctk.CTkFrame):
         # Header Title & Status
         self.header_title = ctk.CTkLabel(
             left_col,
-            text="Dynamic Keystroke (DKS)",
+            text=t("Dynamic Keystroke (DKS)"),
             font=ctk.CTkFont(size=14, weight="bold"),
             anchor="w",
         )
@@ -126,7 +128,7 @@ class DKSView(ctk.CTkFrame):
 
         self.header_detail = ctk.CTkLabel(
             left_col,
-            text="Select a physical key on the keyboard canvas above to edit DKS",
+            text=t("Select a physical key on the keyboard canvas above to edit DKS"),
             font=ctk.CTkFont(size=12),
             text_color="#a1a1aa",
             anchor="w",
@@ -140,7 +142,7 @@ class DKSView(ctk.CTkFrame):
 
         self.status_label = ctk.CTkLabel(
             status_frame,
-            text="Status: No key selected",
+            text=t("Status: No key selected"),
             font=ctk.CTkFont(size=12, weight="bold"),
             text_color="#f4f4f5",
             anchor="w",
@@ -149,7 +151,7 @@ class DKSView(ctk.CTkFrame):
 
         self.toggle_btn = ctk.CTkButton(
             status_frame,
-            text="Enable DKS on Key",
+            text=t("Enable DKS on Key"),
             width=140,
             height=28,
             font=ctk.CTkFont(size=11, weight="bold"),
@@ -170,14 +172,14 @@ class DKSView(ctk.CTkFrame):
 
         ctk.CTkLabel(
             tp_header,
-            text="Analog Travel Thresholds (0.1 mm step)",
+            text=t("Analog Travel Thresholds (0.1 mm step)"),
             font=ctk.CTkFont(size=13, weight="bold"),
             anchor="w",
         ).grid(row=0, column=0, sticky="w")
 
         self.reset_trip_btn = ctk.CTkButton(
             tp_header,
-            text="Reset (1.6 / 3.0 mm)",
+            text=t("Reset (1.6 / 3.0 mm)"),
             width=120,
             height=24,
             font=ctk.CTkFont(size=10),
@@ -191,7 +193,7 @@ class DKSView(ctk.CTkFrame):
         # 1. Downstroke 1 (make1)
         self.make1_label = ctk.CTkLabel(
             left_col,
-            text=f"Downstroke 1 (Press Start): {self._make1:.1f} mm",
+            text=t("Downstroke 1 (Press Start): {make1:.1f} mm", make1=self._make1),
             font=ctk.CTkFont(size=11),
             anchor="w",
         )
@@ -208,7 +210,7 @@ class DKSView(ctk.CTkFrame):
         # 2. Downstroke 2 (make2)
         self.make2_label = ctk.CTkLabel(
             left_col,
-            text=f"Downstroke 2 (Bottom Out): {self._make2:.1f} mm",
+            text=t("Downstroke 2 (Bottom Out): {make2:.1f} mm", make2=self._make2),
             font=ctk.CTkFont(size=11),
             anchor="w",
         )
@@ -225,7 +227,7 @@ class DKSView(ctk.CTkFrame):
         # 3. Upstroke 1 (break1)
         self.break1_label = ctk.CTkLabel(
             left_col,
-            text=f"Upstroke 1 (Release Start): {self._break1:.1f} mm",
+            text=t("Upstroke 1 (Release Start): {break1:.1f} mm", break1=self._break1),
             font=ctk.CTkFont(size=11),
             anchor="w",
         )
@@ -242,7 +244,7 @@ class DKSView(ctk.CTkFrame):
         # 4. Upstroke 2 (break2)
         self.break2_label = ctk.CTkLabel(
             left_col,
-            text=f"Upstroke 2 (Full Release): {self._break2:.1f} mm",
+            text=t("Upstroke 2 (Full Release): {break2:.1f} mm", break2=self._break2),
             font=ctk.CTkFont(size=11),
             anchor="w",
         )
@@ -266,14 +268,14 @@ class DKSView(ctk.CTkFrame):
         # Header
         ctk.CTkLabel(
             right_col,
-            text="Action Binding Matrix",
+            text=t("Action Binding Matrix"),
             font=ctk.CTkFont(size=14, weight="bold"),
             anchor="w",
         ).grid(row=0, column=0, padx=15, pady=(15, 2), sticky="w")
 
         ctk.CTkLabel(
             right_col,
-            text="Click cell to cycle: OFF -> TAP -> HOLD -> OFF",
+            text=t("Click cell to cycle: OFF -> TAP -> HOLD -> OFF"),
             font=ctk.CTkFont(size=11),
             text_color="#a1a1aa",
             anchor="w",
@@ -287,7 +289,7 @@ class DKSView(ctk.CTkFrame):
             matrix_card.grid_columnconfigure(c, weight=1)
 
         # Column Headers
-        col_titles = ["Action Key", "Down 1\n(make1)", "Down 2\n(make2)", "Up 1\n(break1)", "Up 2\n(break2)"]
+        col_titles = [t("Action Key"), t("Press 1"), t("Press 2"), t("Release 1"), t("Release 2")]
         for c, title in enumerate(col_titles):
             lbl = ctk.CTkLabel(
                 matrix_card,
@@ -323,7 +325,7 @@ class DKSView(ctk.CTkFrame):
             for p_idx in range(4):
                 btn = ctk.CTkButton(
                     matrix_card,
-                    text="OFF",
+                    text=t("OFF"),
                     width=42,
                     height=26,
                     font=ctk.CTkFont(size=10, weight="bold"),
@@ -343,7 +345,7 @@ class DKSView(ctk.CTkFrame):
 
         self.apply_btn = ctk.CTkButton(
             btn_frame,
-            text="Apply DKS to Key",
+            text=t("Apply DKS to Key"),
             font=ctk.CTkFont(size=12, weight="bold"),
             fg_color="#0891b2",
             hover_color="#0e7490",
@@ -354,7 +356,7 @@ class DKSView(ctk.CTkFrame):
 
         self.remove_btn = ctk.CTkButton(
             btn_frame,
-            text="Remove DKS",
+            text=t("Remove DKS"),
             font=ctk.CTkFont(size=12),
             fg_color="#7f1d1d",
             hover_color="#991b1b",
@@ -377,9 +379,9 @@ class DKSView(ctk.CTkFrame):
             slot = self.controller.selected_key_slot
             if slot is None or slot not in PHYSICAL_84_SWITCH_SLOTS:
                 self._current_switch_slot = None
-                self.header_detail.configure(text="No key selected. Click a physical key above to configure DKS.")
-                self.status_label.configure(text="Status: No key selected", text_color="#a1a1aa")
-                self.toggle_btn.configure(state="disabled", text="Enable DKS on Key")
+                self.header_detail.configure(text=t("No key selected. Click a physical key above to configure DKS."))
+                self.status_label.configure(text=t("Status: No key selected"), text_color="#a1a1aa")
+                self.toggle_btn.configure(state="disabled", text=t("Enable DKS on Key"))
                 self._set_controls_state(False)
                 return
 
@@ -390,9 +392,9 @@ class DKSView(ctk.CTkFrame):
             if not d_info or not d_info.is_active:
                 self._is_active = False
                 self._dks_slot_index = None
-                self.header_detail.configure(text=f"Selected Key: '{k_def.label}' (Switch #{slot})  |  DKS is inactive")
-                self.status_label.configure(text="Status: DKS Inactive", text_color="#a1a1aa")
-                self.toggle_btn.configure(state="normal", text="Enable DKS on Key", fg_color="#0891b2")
+                self.header_detail.configure(text=t("Selected Key: '{label}' (Switch #{slot})  |  DKS is inactive", label=k_def.label, slot=slot))
+                self.status_label.configure(text=t("Status: DKS Inactive"), text_color="#a1a1aa")
+                self.toggle_btn.configure(state="normal", text=t("Enable DKS on Key"), fg_color="#0891b2")
                 self._set_controls_state(False)
                 return
 
@@ -408,24 +410,24 @@ class DKSView(ctk.CTkFrame):
 
             mod_text = " [Modified]" if d_info.is_modified else ""
             self.header_detail.configure(
-                text=f"Selected Key: '{k_def.label}' (Switch #{slot})  |  DKS Slot #{self._dks_slot_index}{mod_text}"
+                text=t("Selected Key: '{label}' (Switch #{slot})  |  DKS Slot #{dks_slot_index}{mod_text}", label=k_def.label, slot=slot, dks_slot_index=self._dks_slot_index, mod_text=mod_text)
             )
             self.status_label.configure(
-                text=f"Status: Active (DKS Slot #{self._dks_slot_index})",
+                text=t("Status: Active (DKS Slot #{dks_slot_index})", dks_slot_index=self._dks_slot_index),
                 text_color="#06b6d4",
             )
-            self.toggle_btn.configure(state="normal", text="Disable DKS", fg_color="#3f3f46")
+            self.toggle_btn.configure(state="normal", text=t("Disable DKS"), fg_color="#3f3f46")
             self._set_controls_state(True)
 
             # Update sliders
             self.make1_slider.set(self._make1)
-            self.make1_label.configure(text=f"Downstroke 1 (Press Start): {self._make1:.1f} mm")
+            self.make1_label.configure(text=t("Downstroke 1 (Press Start): {make1:.1f} mm", make1=self._make1))
             self.make2_slider.set(self._make2)
-            self.make2_label.configure(text=f"Downstroke 2 (Bottom Out): {self._make2:.1f} mm")
+            self.make2_label.configure(text=t("Downstroke 2 (Bottom Out): {make2:.1f} mm", make2=self._make2))
             self.break1_slider.set(self._break1)
-            self.break1_label.configure(text=f"Upstroke 1 (Release Start): {self._break1:.1f} mm")
+            self.break1_label.configure(text=t("Upstroke 1 (Release Start): {break1:.1f} mm", break1=self._break1))
             self.break2_slider.set(self._break2)
-            self.break2_label.configure(text=f"Upstroke 2 (Full Release): {self._break2:.1f} mm")
+            self.break2_label.configure(text=t("Upstroke 2 (Full Release): {break2:.1f} mm", break2=self._break2))
 
             # Update action combos and state buttons
             for a_idx in range(4):
@@ -457,11 +459,11 @@ class DKSView(ctk.CTkFrame):
 
     def _update_button_visual(self, btn: ctk.CTkButton, state: DKSEventState) -> None:
         if state == DKSEventState.TAP:
-            btn.configure(text="TAP", fg_color="#0891b2", hover_color="#0e7490", text_color="#ffffff")
+            btn.configure(text=t("TAP"), fg_color="#0891b2", hover_color="#0e7490", text_color="#ffffff")
         elif state == DKSEventState.HOLD:
-            btn.configure(text="HOLD", fg_color="#9333ea", hover_color="#7e22ce", text_color="#ffffff")
+            btn.configure(text=t("HOLD"), fg_color="#9333ea", hover_color="#7e22ce", text_color="#ffffff")
         else:
-            btn.configure(text="OFF", fg_color="#27272a", hover_color="#3f3f46", text_color="#a1a1aa")
+            btn.configure(text=t("OFF"), fg_color="#27272a", hover_color="#3f3f46", text_color="#a1a1aa")
 
     def _on_toggle_dks(self) -> None:
         slot = self._current_switch_slot
@@ -502,32 +504,32 @@ class DKSView(ctk.CTkFrame):
         if self._make2 <= self._make1:
             self._make2 = min(4.0, round(self._make1 + 0.1, 1))
             self.make2_slider.set(self._make2)
-            self.make2_label.configure(text=f"Downstroke 2 (Bottom Out): {self._make2:.1f} mm")
-        self.make1_label.configure(text=f"Downstroke 1 (Press Start): {self._make1:.1f} mm")
+            self.make2_label.configure(text=t("Downstroke 2 (Bottom Out): {make2:.1f} mm", make2=self._make2))
+        self.make1_label.configure(text=t("Downstroke 1 (Press Start): {make1:.1f} mm", make1=self._make1))
 
     def _on_make2_change(self, val: float) -> None:
         self._make2 = round(val, 1)
         if self._make1 >= self._make2:
             self._make1 = max(0.1, round(self._make2 - 0.1, 1))
             self.make1_slider.set(self._make1)
-            self.make1_label.configure(text=f"Downstroke 1 (Press Start): {self._make1:.1f} mm")
-        self.make2_label.configure(text=f"Downstroke 2 (Bottom Out): {self._make2:.1f} mm")
+            self.make1_label.configure(text=t("Downstroke 1 (Press Start): {make1:.1f} mm", make1=self._make1))
+        self.make2_label.configure(text=t("Downstroke 2 (Bottom Out): {make2:.1f} mm", make2=self._make2))
 
     def _on_break1_change(self, val: float) -> None:
         self._break1 = round(val, 1)
         if self._break2 >= self._break1:
             self._break2 = max(0.1, round(self._break1 - 0.1, 1))
             self.break2_slider.set(self._break2)
-            self.break2_label.configure(text=f"Upstroke 2 (Full Release): {self._break2:.1f} mm")
-        self.break1_label.configure(text=f"Upstroke 1 (Release Start): {self._break1:.1f} mm")
+            self.break2_label.configure(text=t("Upstroke 2 (Full Release): {break2:.1f} mm", break2=self._break2))
+        self.break1_label.configure(text=t("Upstroke 1 (Release Start): {break1:.1f} mm", break1=self._break1))
 
     def _on_break2_change(self, val: float) -> None:
         self._break2 = round(val, 1)
         if self._break1 <= self._break2:
             self._break1 = min(4.0, round(self._break2 + 0.1, 1))
             self.break1_slider.set(self._break1)
-            self.break1_label.configure(text=f"Upstroke 1 (Release Start): {self._break1:.1f} mm")
-        self.break2_label.configure(text=f"Upstroke 2 (Full Release): {self._break2:.1f} mm")
+            self.break1_label.configure(text=t("Upstroke 1 (Release Start): {break1:.1f} mm", break1=self._break1))
+        self.break2_label.configure(text=t("Upstroke 2 (Full Release): {break2:.1f} mm", break2=self._break2))
 
     def _on_reset_travel_points(self) -> None:
         self._make1 = DEFAULT_MAKE_VALUE_1_MM
@@ -538,10 +540,10 @@ class DKSView(ctk.CTkFrame):
         self.make2_slider.set(self._make2)
         self.break1_slider.set(self._break1)
         self.break2_slider.set(self._break2)
-        self.make1_label.configure(text=f"Downstroke 1 (Press Start): {self._make1:.1f} mm")
-        self.make2_label.configure(text=f"Downstroke 2 (Bottom Out): {self._make2:.1f} mm")
-        self.break1_label.configure(text=f"Upstroke 1 (Release Start): {self._break1:.1f} mm")
-        self.break2_label.configure(text=f"Upstroke 2 (Full Release): {self._break2:.1f} mm")
+        self.make1_label.configure(text=t("Downstroke 1 (Press Start): {make1:.1f} mm", make1=self._make1))
+        self.make2_label.configure(text=t("Downstroke 2 (Bottom Out): {make2:.1f} mm", make2=self._make2))
+        self.break1_label.configure(text=t("Upstroke 1 (Release Start): {break1:.1f} mm", break1=self._break1))
+        self.break2_label.configure(text=t("Upstroke 2 (Full Release): {break2:.1f} mm", break2=self._break2))
 
     def _on_action_select(self, action_idx: int, label_text: str) -> None:
         sc = LABEL_TO_SCANCODE.get(label_text, 0)

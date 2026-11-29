@@ -21,7 +21,7 @@ IDLE_FG = ("#e4e4e7", "#27272a")
 
 
 class ProfilesPanel(ctk.CTkFrame):
-    WIDTH = 230
+    WIDTH = 250
 
     def __init__(
         self,
@@ -100,6 +100,7 @@ class ProfilesPanel(ctk.CTkFrame):
             fg_color=("#fecaca", "#7f1d1d") if danger else ("#d4d4d8", "#3f3f46"),
             hover_color=("#fca5a5", "#991b1b") if danger else ("#a1a1aa", "#52525b"),
             text_color=("#18181b", "#f4f4f5"),
+            font=ctk.CTkFont(size=12),
         )
         btn.grid(row=row, column=col, sticky="ew", padx=(0 if col == 0 else 3, 3 if col == 0 else 0), pady=2)
         return btn

@@ -13,6 +13,8 @@ from __future__ import annotations
 from typing import Callable, Optional
 import customtkinter as ctk
 
+from keyboard_re.ui.i18n import t
+
 from keyboard_re.ui.controller import AppController
 
 
@@ -37,7 +39,7 @@ class StatusBarView(ctk.CTkFrame):
         # Connection status badge
         self.status_badge = ctk.CTkLabel(
             self,
-            text="● Disconnected",
+            text=t("● Disconnected"),
             text_color="#ef4444",
             font=ctk.CTkFont(size=12, weight="bold"),
         )
@@ -46,7 +48,7 @@ class StatusBarView(ctk.CTkFrame):
         # Sync / Dirty state indicator
         self.sync_label = ctk.CTkLabel(
             self,
-            text="⚪ Synchronized",
+            text=t("⚪ Synchronized"),
             text_color="#71717a",
             font=ctk.CTkFont(size=12),
         )
@@ -59,7 +61,7 @@ class StatusBarView(ctk.CTkFrame):
         # Discard button
         self.discard_btn = ctk.CTkButton(
             actions_box,
-            text="Discard Changes",
+            text=t("Discard Changes"),
             width=130,
             height=30,
             fg_color="#3f3f46",
@@ -73,7 +75,7 @@ class StatusBarView(ctk.CTkFrame):
         # Apply button
         self.apply_btn = ctk.CTkButton(
             actions_box,
-            text="Apply Changes",
+            text=t("Apply Changes"),
             width=140,
             height=30,
             fg_color="#3b82f6",
@@ -92,12 +94,12 @@ class StatusBarView(ctk.CTkFrame):
         if self.controller.is_connected:
             color = "#22c55e" if not self.controller.is_mock else "#06b6d4"
             self.status_badge.configure(
-                text=f"● {self.controller.connection_status_text}",
+                text=f"● {t(self.controller.connection_status_text)}",
                 text_color=color,
             )
         else:
             self.status_badge.configure(
-                text="● Disconnected",
+                text=t("● Disconnected"),
                 text_color="#ef4444",
             )
 
@@ -108,14 +110,14 @@ class StatusBarView(ctk.CTkFrame):
             self.apply_btn.configure(state="disabled")
         elif self.controller.is_dirty:
             self.sync_label.configure(
-                text=f"🟠 Unsaved changes ({self.controller.diff_count} modified)",
+                text=t("🟠 Unsaved changes ({diff_count} modified)", diff_count=self.controller.diff_count),
                 text_color="#f59e0b",
             )
             self.discard_btn.configure(state="normal")
             self.apply_btn.configure(state="normal")
         else:
             self.sync_label.configure(
-                text="🟢 Synchronized with keyboard",
+                text=t("🟢 Synchronized with keyboard"),
                 text_color="#10b981",
             )
             self.discard_btn.configure(state="disabled")

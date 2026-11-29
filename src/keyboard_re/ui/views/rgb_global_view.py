@@ -14,6 +14,8 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional
 import customtkinter as ctk
 
+from keyboard_re.ui.i18n import source_of, t
+
 from keyboard_re.protocol.rgb import RGBEffectMeta
 from keyboard_re.ui.controller import AppController
 
@@ -62,7 +64,7 @@ class RGBGlobalView(ctk.CTkFrame):
         # Title
         self.title_label = ctk.CTkLabel(
             self,
-            text="RGB Global Lighting Effects",
+            text=t("RGB Global Lighting Effects"),
             font=ctk.CTkFont(size=14, weight="bold"),
             anchor="w",
         )
@@ -71,7 +73,7 @@ class RGBGlobalView(ctk.CTkFrame):
         # 1. Effect Selector
         self.effect_label = ctk.CTkLabel(
             self,
-            text="Lighting Effect:",
+            text=t("Lighting Effect:"),
             font=ctk.CTkFont(size=12, weight="bold"),
             anchor="w",
         )
@@ -89,7 +91,7 @@ class RGBGlobalView(ctk.CTkFrame):
         # 2. Brightness Slider
         self.brightness_label = ctk.CTkLabel(
             self,
-            text="Brightness: 5",
+            text=t("Brightness: 5"),
             font=ctk.CTkFont(size=12, weight="bold"),
             anchor="w",
         )
@@ -108,7 +110,7 @@ class RGBGlobalView(ctk.CTkFrame):
         # 3. Speed Slider
         self.speed_label = ctk.CTkLabel(
             self,
-            text="Speed: 5",
+            text=t("Speed: 5"),
             font=ctk.CTkFont(size=12, weight="bold"),
             anchor="w",
         )
@@ -128,7 +130,7 @@ class RGBGlobalView(ctk.CTkFrame):
         # 4. Color Mode (Single Color vs Rainbow RGB)
         self.color_mode_label = ctk.CTkLabel(
             self,
-            text="Color Mode:",
+            text=t("Color Mode:"),
             font=ctk.CTkFont(size=12, weight="bold"),
             anchor="w",
         )
@@ -136,7 +138,7 @@ class RGBGlobalView(ctk.CTkFrame):
 
         self.color_mode_segment = ctk.CTkSegmentedButton(
             self,
-            values=["Single Color", "Rainbow RGB"],
+            values=[t("Single Color"), t("Rainbow RGB")],
             width=280,
             dynamic_resizing=False,
             command=self._on_color_mode_changed,
@@ -146,7 +148,7 @@ class RGBGlobalView(ctk.CTkFrame):
         # 5. Primary Color Selection
         self.palette_label = ctk.CTkLabel(
             self,
-            text="Primary Color:",
+            text=t("Primary Color:"),
             font=ctk.CTkFont(size=12, weight="bold"),
             anchor="w",
         )
@@ -180,7 +182,7 @@ class RGBGlobalView(ctk.CTkFrame):
 
         self.hex_apply_btn = ctk.CTkButton(
             self.hex_frame,
-            text="Set Hex",
+            text=t("Set Hex"),
             width=65,
             command=self._on_hex_apply,
         )
@@ -188,7 +190,7 @@ class RGBGlobalView(ctk.CTkFrame):
 
         self.color_picker_btn = ctk.CTkButton(
             self.hex_frame,
-            text="Pick Color...",
+            text=t("Pick Color..."),
             width=95,
             fg_color="#4f46e5",
             hover_color="#4338ca",
@@ -204,7 +206,7 @@ class RGBGlobalView(ctk.CTkFrame):
         """Open standard system color chooser dialog and apply selected color."""
         import tkinter.colorchooser as cc
         initial_color = self.hex_entry.get().strip() or "#FFFFFF"
-        result = cc.askcolor(color=initial_color, title="Select Primary Lighting Color", parent=self)
+        result = cc.askcolor(color=initial_color, title=t("Select Primary Lighting Color"), parent=self)
         if result and result[1]:
             chosen_hex = str(result[1]).upper()
             self.hex_entry.delete(0, "end")
@@ -218,16 +220,16 @@ class RGBGlobalView(ctk.CTkFrame):
 
     def _on_brightness_changed(self, value: float) -> None:
         int_val = int(round(value))
-        self.brightness_label.configure(text=f"Brightness: {int_val}")
+        self.brightness_label.configure(text=t("Brightness: {int_val}", int_val=int_val))
         self.controller.set_rgb_brightness(int_val)
 
     def _on_speed_changed(self, value: float) -> None:
         int_val = int(round(value))
-        self.speed_label.configure(text=f"Speed: {int_val}")
+        self.speed_label.configure(text=t("Speed: {int_val}", int_val=int_val))
         self.controller.set_rgb_speed(int_val)
 
     def _on_color_mode_changed(self, choice: str) -> None:
-        mode = 0 if choice == "Single Color" else 1
+        mode = 0 if source_of(choice, ("Single Color", "Rainbow RGB")) == "Single Color" else 1
         self.controller.set_rgb_color_mode(mode)
 
     def _on_color_picked(self, color_hex: str) -> None:
@@ -267,17 +269,17 @@ class RGBGlobalView(ctk.CTkFrame):
         b_val = current["brightness"]
         if self.brightness_slider.get() != b_val:
             self.brightness_slider.set(b_val)
-        self.brightness_label.configure(text=f"Brightness: {b_val}")
+        self.brightness_label.configure(text=t("Brightness: {b_val}", b_val=b_val))
 
         # Speed
         s_val = current["speed"]
         if self.speed_slider.get() != s_val:
             self.speed_slider.set(s_val)
-        self.speed_label.configure(text=f"Speed: {s_val}")
+        self.speed_label.configure(text=t("Speed: {s_val}", s_val=s_val))
 
         # Color Mode
         c_mode = current["color_mode"]
-        target_mode_str = "Single Color" if c_mode == 0 else "Rainbow RGB"
+        target_mode_str = t("Single Color") if c_mode == 0 else t("Rainbow RGB")
         if self.color_mode_segment.get() != target_mode_str:
             self.color_mode_segment.set(target_mode_str)
 

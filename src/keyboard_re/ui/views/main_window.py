@@ -16,7 +16,7 @@ from typing import Callable, Optional
 import customtkinter as ctk
 
 from keyboard_re.ui.controller import AppController
-from keyboard_re.ui.help import tab_description
+from keyboard_re.ui.help import attach_help, tab_description
 from keyboard_re.ui.i18n import get_language, t
 from keyboard_re.ui.views.dialogs import ConfirmationDialog, ErrorDialog
 from keyboard_re.ui.views.dks_view import DKSView
@@ -138,6 +138,7 @@ class MainWindow(ctk.CTkFrame):
 
         self.tab_scroll_frames: dict[str, ctk.CTkScrollableFrame] = {}
         self._tab_ids: dict[str, str] = {}
+        self.help_icons: dict[str, list] = {}
         for tab_id, title_en, view_cls, attr in TABS:
             title = t(title_en)
             self._tab_ids[title] = tab_id
@@ -148,6 +149,7 @@ class MainWindow(ctk.CTkFrame):
             view = view_cls(scroll, controller=self.controller)
             view.pack(fill="both", expand=True)
             setattr(self, attr, view)
+            self.help_icons[tab_id] = attach_help(view, tab_id)
 
         self.select_tab("rgb_global")
 

@@ -11,6 +11,8 @@ import tkinter as tk
 from typing import Dict, Optional, Tuple
 import customtkinter as ctk
 
+from keyboard_re.ui.i18n import t
+
 from keyboard_re.protocol.keymap import HID_USAGE_NAMES
 from keyboard_re.protocol.rgb import EFFECT_CUSTOM
 from keyboard_re.ui.controller import AppController
@@ -142,7 +144,7 @@ class KeyboardView(ctk.CTkFrame):
 
         self.selection_label = ctk.CTkLabel(
             self.info_bar,
-            text="Click a key on the keyboard layout to inspect identity",
+            text=t("Click a key on the keyboard layout to inspect identity"),
             font=ctk.CTkFont(size=12),
             text_color="#a1a1aa",
             anchor="w",
@@ -151,7 +153,7 @@ class KeyboardView(ctk.CTkFrame):
 
         self.deselect_btn = ctk.CTkButton(
             self.info_bar,
-            text="Deselect All",
+            text=t("Deselect All"),
             width=90,
             height=26,
             font=ctk.CTkFont(size=11),
@@ -390,7 +392,7 @@ class KeyboardView(ctk.CTkFrame):
                     info = self.controller.get_key_remap_info(k.switch_slot)
                     cur_binding = info.current_name if info else "Default"
                     self.selection_label.configure(
-                        text=f"Selected Key: '{k.label}' ({k.key_id})  |  Switch: {k.switch_slot} (0x{k.switch_slot:02X})  |  Remap Slot: {k.remap_slot} (0x{k.remap_slot:02X})  |  Binding: {cur_binding}",
+                        text=t("Selected Key: '{label}' ({key_id})  |  Switch: {switch_slot} (0x{switch_slot2:02X})  |  Remap Slot: {remap_slot} (0x{remap_slot2:02X})  |  Binding: {cur_binding}", label=k.label, key_id=k.key_id, switch_slot=k.switch_slot, switch_slot2=k.switch_slot, remap_slot=k.remap_slot, remap_slot2=k.remap_slot, cur_binding=cur_binding),
                         text_color="#f4f4f5",
                     )
                 elif self.controller.active_tab == "hall":
@@ -399,12 +401,12 @@ class KeyboardView(ctk.CTkFrame):
                         rt_str = f"RT: {h_info.rt_press_mm:.2f}/{h_info.rt_release_mm:.2f} mm" if h_info.is_rt_enabled else "RT: OFF"
                         mod_str = " | [Modified]" if h_info.is_modified else ""
                         self.selection_label.configure(
-                            text=f"Selected Key: '{k.label}' ({k.key_id})  |  Switch: {k.switch_slot}  |  Actuation: {h_info.actuation_mm:.2f} mm  |  {rt_str}{mod_str}",
+                            text=t("Selected Key: '{label}' ({key_id})  |  Switch: {switch_slot}  |  Actuation: {actuation_mm:.2f} mm  |  {rt_str}{mod_str}", label=k.label, key_id=k.key_id, switch_slot=k.switch_slot, actuation_mm=h_info.actuation_mm, rt_str=rt_str, mod_str=mod_str),
                             text_color="#f4f4f5",
                         )
                     else:
                         self.selection_label.configure(
-                            text=f"Selected Key: '{k.label}' ({k.key_id})  |  Switch: {k.switch_slot}",
+                            text=t("Selected Key: '{label}' ({key_id})  |  Switch: {switch_slot}", label=k.label, key_id=k.key_id, switch_slot=k.switch_slot),
                             text_color="#f4f4f5",
                         )
                 elif self.controller.active_tab in ("dks", "macros"):
@@ -414,24 +416,24 @@ class KeyboardView(ctk.CTkFrame):
                         act_disp = ", ".join(act_names) if act_names else "None"
                         mod_str = " | [Modified]" if d_info.is_modified else ""
                         self.selection_label.configure(
-                            text=f"Selected Key: '{k.label}' ({k.key_id})  |  DKS Slot: #{d_info.dks_slot_index}  |  Actions: [{act_disp}]  |  Down: {d_info.make_value_1_mm:.1f}/{d_info.make_value_2_mm:.1f} mm{mod_str}",
+                            text=t("Selected Key: '{label}' ({key_id})  |  DKS Slot: #{dks_slot_index}  |  Actions: [{act_disp}]  |  Down: {make_value_1_mm:.1f}/{make_value_2_mm:.1f} mm{mod_str}", label=k.label, key_id=k.key_id, dks_slot_index=d_info.dks_slot_index, act_disp=act_disp, make_value_1_mm=d_info.make_value_1_mm, make_value_2_mm=d_info.make_value_2_mm, mod_str=mod_str),
                             text_color="#06b6d4",
                         )
                     else:
                         self.selection_label.configure(
-                            text=f"Selected Key: '{k.label}' ({k.key_id})  |  DKS: Inactive  |  Configure DKS in panel below",
+                            text=t("Selected Key: '{label}' ({key_id})  |  DKS: Inactive  |  Configure DKS in panel below", label=k.label, key_id=k.key_id),
                             text_color="#f4f4f5",
                         )
                 else:
                     color = matrix.get_led(slot) if matrix else (0, 0, 0)
                     hex_c = f"#{color[0]:02X}{color[1]:02X}{color[2]:02X}"
                     self.selection_label.configure(
-                        text=f"Selected Key: '{k.label}' ({k.key_id})  |  LED Slot: {k.led_slot} (0x{k.led_slot:02X})  |  Switch Slot: {k.switch_slot} (0x{k.switch_slot:02X})  |  Color: {hex_c}",
+                        text=t("Selected Key: '{label}' ({key_id})  |  LED Slot: {led_slot} (0x{led_slot2:02X})  |  Switch Slot: {switch_slot} (0x{switch_slot2:02X})  |  Color: {hex_c}", label=k.label, key_id=k.key_id, led_slot=k.led_slot, led_slot2=k.led_slot, switch_slot=k.switch_slot, switch_slot2=k.switch_slot, hex_c=hex_c),
                         text_color="#f4f4f5",
                     )
             else:
                 self.selection_label.configure(
-                    text=f"Selected LED Slot: {slot}",
+                    text=t("Selected LED Slot: {slot}", slot=slot),
                     text_color="#f4f4f5",
                 )
         elif len(sel_leds) > 1:
@@ -443,7 +445,7 @@ class KeyboardView(ctk.CTkFrame):
                 disp_labels = ", ".join(m_info.key_labels[:8])
                 more_str = f" ... (+{m_info.count - 8} more)" if m_info.count > 8 else ""
                 self.selection_label.configure(
-                    text=f"Selected: {m_info.count} keys ({disp_labels}{more_str})  |  Actuation: {act_str}  |  RT: {rt_str}{mod_str}  |  Click 'Apply to Selected'",
+                    text=t("Selected: {count} keys ({disp_labels}{more_str})  |  Actuation: {act_str}  |  RT: {rt_str}{mod_str}  |  Click 'Apply to Selected'", count=m_info.count, disp_labels=disp_labels, more_str=more_str, act_str=act_str, rt_str=rt_str, mod_str=mod_str),
                     text_color="#c084fc",
                 )
             else:
@@ -456,28 +458,28 @@ class KeyboardView(ctk.CTkFrame):
                 disp_labels = ", ".join(labels[:8])
                 more_str = f" ... (+{count - 8} more)" if count > 8 else ""
                 self.selection_label.configure(
-                    text=f"Selected: {count} keys ({disp_labels}{more_str})  |  Click color or 'Apply to Selected'",
+                    text=t("Selected: {count} keys ({disp_labels}{more_str})  |  Click color or 'Apply to Selected'", count=count, disp_labels=disp_labels, more_str=more_str),
                     text_color="#38bdf8",
                 )
         else:
             if self.controller.active_tab == "remap":
                 self.selection_label.configure(
-                    text="Click key on keyboard canvas to inspect and edit Remap Layer 1 binding",
+                    text=t("Click key on keyboard canvas to inspect and edit Remap Layer 1 binding"),
                     text_color="#a1a1aa",
                 )
             elif self.controller.active_tab == "hall":
                 self.selection_label.configure(
-                    text="Click key to select  |  Drag box to multi-select  |  Shift to add  |  Configure Hall / RT sliders below",
+                    text=t("Click key to select  |  Drag box to multi-select  |  Shift to add  |  Configure Hall / RT sliders below"),
                     text_color="#a1a1aa",
                 )
             elif self.controller.active_tab in ("dks", "macros"):
                 self.selection_label.configure(
-                    text="Click key on keyboard canvas to inspect and configure Dynamic Keystroke (DKS) below",
+                    text=t("Click key on keyboard canvas to inspect and configure Dynamic Keystroke (DKS) below"),
                     text_color="#a1a1aa",
                 )
             else:
                 self.selection_label.configure(
-                    text="Click key to select  |  Drag box to multi-select  |  Shift to add  |  Paint in Per-Key RGB tab",
+                    text=t("Click key to select  |  Drag box to multi-select  |  Shift to add  |  Paint in Per-Key RGB tab"),
                     text_color="#a1a1aa",
                 )
 

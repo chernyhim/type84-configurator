@@ -11,6 +11,8 @@ from __future__ import annotations
 from typing import Any, Callable, Optional
 import customtkinter as ctk
 
+from keyboard_re.ui.i18n import t
+
 from keyboard_re.applicator import PlanConfirmationSummary
 from keyboard_re.profile_manager import ProfileDiff
 from keyboard_re.protocol.rgb import RGB_EFFECT_CATALOG
@@ -50,7 +52,7 @@ class ConfirmationDialog(ctk.CTkToplevel):
         self.diff = diff
         self.on_confirm = on_confirm
 
-        self.title("Confirm Changes Application")
+        self.title(t("Confirm changes"))
         self.geometry("540x480")
         self.resizable(False, False)
         self.transient(master)
@@ -68,14 +70,14 @@ class ConfirmationDialog(ctk.CTkToplevel):
 
         title = ctk.CTkLabel(
             header_frame,
-            text="Profile Write Plan Summary",
+            text=t("Profile Write Plan Summary"),
             font=ctk.CTkFont(size=16, weight="bold"),
         )
         title.pack(anchor="w")
 
         sub = ctk.CTkLabel(
             header_frame,
-            text=f"Target: Profile #{self.summary.profile_id} ('{self.summary.profile_name}')",
+            text=t("Target: Profile #{profile_id} ('{profile_name}')", profile_id=self.summary.profile_id, profile_name=self.summary.profile_name),
             font=ctk.CTkFont(size=12),
             text_color="#a1a1aa",
         )
@@ -88,14 +90,14 @@ class ConfirmationDialog(ctk.CTkToplevel):
         subsystems_str = ", ".join(self.summary.changed_subsystems) or "None"
         m1 = ctk.CTkLabel(
             metrics_frame,
-            text=f"Subsystems: {subsystems_str}",
+            text=t("Subsystems: {subsystems_str}", subsystems_str=subsystems_str),
             font=ctk.CTkFont(size=12, weight="bold"),
         )
         m1.pack(anchor="w", padx=12, pady=(8, 2))
 
         m2 = ctk.CTkLabel(
             metrics_frame,
-            text=f"Total Packets: {self.summary.total_packets} report(s)  |  Total Changes: {self.summary.total_diff_changes}",
+            text=t("Total Packets: {total_packets} report(s)  |  Total Changes: {total_diff_changes}", total_packets=self.summary.total_packets, total_diff_changes=self.summary.total_diff_changes),
             font=ctk.CTkFont(size=12),
             text_color="#93c5fd",
         )
@@ -105,7 +107,7 @@ class ConfirmationDialog(ctk.CTkToplevel):
         details_box = ctk.CTkTextbox(self, font=ctk.CTkFont(family="Consolas", size=11))
         details_box.grid(row=2, column=0, padx=20, pady=5, sticky="nsew")
 
-        text_lines = ["Planned Hardware Operations:"]
+        text_lines = [t("Planned Hardware Operations:")]
         for idx, step in enumerate(self.summary.steps_summary, 1):
             text_lines.append(
                 f"  [{idx}] Opcode 0x{step['opcode']:02X} ({step['subsystem']}): "
@@ -152,7 +154,7 @@ class ConfirmationDialog(ctk.CTkToplevel):
 
         warn_label = ctk.CTkLabel(
             warn_frame,
-            text="⚠️ WARNING: This action will write configuration directly to the physical keyboard.",
+            text=t("⚠️ WARNING: This action will write configuration directly to the physical keyboard."),
             text_color=("#b45309", "#fbbf24"),
             font=ctk.CTkFont(size=11, weight="bold"),
             wraplength=480,
@@ -166,7 +168,7 @@ class ConfirmationDialog(ctk.CTkToplevel):
 
         cancel_btn = ctk.CTkButton(
             btn_frame,
-            text="Cancel",
+            text=t("Cancel"),
             fg_color="#3f3f46",
             hover_color="#52525b",
             width=110,
@@ -176,7 +178,7 @@ class ConfirmationDialog(ctk.CTkToplevel):
 
         confirm_btn = ctk.CTkButton(
             btn_frame,
-            text="Confirm & Apply",
+            text=t("Confirm & Apply"),
             fg_color="#ef4444",
             hover_color="#dc2626",
             width=140,
@@ -234,7 +236,7 @@ class ErrorDialog(ctk.CTkToplevel):
 
         btn = ctk.CTkButton(
             self,
-            text="Close",
+            text=t("Close"),
             width=100,
             command=self.destroy,
         )

@@ -248,3 +248,77 @@ def _register_translations() -> None:
 
 
 _register_translations()
+
+
+# Which widget (found by its initial English text) gets which "?" in each tab.
+HELP_ANCHORS = {
+    "rgb_global": {
+        "Lighting Effect:": "rgb_effect",
+        "Brightness: 5": "rgb_brightness",
+        "Speed: 5": "rgb_speed",
+        "Color Mode:": "rgb_color_mode",
+    },
+    "per_key_rgb": {"Custom Per-Key RGB Matrix (Effect 0x80)": "per_key"},
+    "remap": {
+        "Assign New Binding (Catalog)": "remap_layer",
+        "Selected Physical Key": "remap_disable",
+    },
+    "hall": {
+        "Actuation Point (0.10 .. 4.00 mm)": "actuation",
+        "Rapid Trigger": "rt_enable",
+        "Press Sensitivity (0.10 .. 4.00 mm)": "rt_press",
+        "Release Sensitivity (0.10 .. 4.00 mm)": "rt_release",
+    },
+    "dks": {
+        "Analog Travel Thresholds (0.1 mm step)": "dks_points",
+        "Action Binding Matrix": "dks_matrix",
+    },
+    "macros": {"Hardware Macro Editor (AA 15 / AA 25)": "macros"},
+    "settings": {
+        "Polling Rate (Report Rate):": "polling_rate",
+        "Stability Mode (Hall Sensor Filter)": "stability",
+        "Auto Calibration (Magnetic Self-Cal)": "auto_calibration",
+        "Operating System Layout Mode:": "os_mode",
+        "Game Mode (Lock Windows Key)": "game_mode",
+        "Fn Switch (Swap Fn Default Layer)": "fn_switch",
+        "Sleep Timeout: 1 min": "sleep",
+        "Debounce Delay: 0 ms": "debounce",
+        "Deadzones (Top / Bottom): 0.00 mm / 0.00 mm": "deadzones",
+    },
+}
+
+
+def _text_prefix(s: str) -> str:
+    return s.split(":")[0].split("(")[0].strip()
+
+
+def _walk(widget):
+    for child in widget.winfo_children():
+        yield child
+        yield from _walk(child)
+
+
+def attach_help(view: Any, tab_id: str) -> list:
+    """Put a "?" right of every anchor widget of `tab_id` inside `view`. Returns the icons."""
+    anchors = HELP_ANCHORS.get(tab_id, {})
+    wanted = {t(text): topic for text, topic in anchors.items()}
+    prefixes = {_text_prefix(shown): topic for shown, topic in wanted.items()}
+    icons, done = [], set()
+    for widget in _walk(view):
+        if not isinstance(widget, (ctk.CTkLabel, ctk.CTkSwitch, ctk.CTkButton)):
+            continue
+        try:
+            text = widget.cget("text")
+        except Exception:
+            continue
+        if not isinstance(text, str) or not text.strip():
+            continue
+        topic = wanted.get(text) or prefixes.get(_text_prefix(text))
+        if topic is None or topic in done:
+            continue
+        done.add(topic)
+        icon = help_icon(widget.master, topic)
+        icon.place(in_=widget, relx=1.0, x=6, rely=0.5, anchor="w")
+        Tooltip(widget, lambda topic=topic: t(HELP[topic]))
+        icons.append(icon)
+    return icons

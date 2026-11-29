@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, Iterable
 
 LANGUAGES = ("ru", "en")
 DEFAULT_LANGUAGE = "ru"
@@ -76,7 +76,17 @@ def t(text: str, **fmt: Any) -> str:
     return out.format(**fmt) if fmt else out
 
 
+def source_of(display: str, options: Iterable[str]) -> str:
+    """English source string among `options` whose translation is `display` (else `display`)."""
+    for opt in options:
+        if display == opt or display == t(opt):
+            return opt
+    return display
+
+
 # Translations live in a separate module to keep this one readable.
 from keyboard_re.ui.i18n_ru import RU as _RU  # noqa: E402
+from keyboard_re.ui.i18n_ru_views import RU_VIEWS as _RU_VIEWS  # noqa: E402
 
 RU.update(_RU)
+RU.update(_RU_VIEWS)

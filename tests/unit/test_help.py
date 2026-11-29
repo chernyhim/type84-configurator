@@ -42,3 +42,19 @@ def test_help_icon_is_question_mark():
 def test_help_icon_unknown_topic_raises():
     with pytest.raises(KeyError):
         uihelp.help_icon(None, "nope")
+
+
+@pytest.mark.parametrize("lang", ["en", "ru"])
+def test_every_help_anchor_found_in_its_tab(lang):
+    from keyboard_re.ui.app import KeyboardApp
+
+    i18n.set_language(lang)
+    app = KeyboardApp(auto_connect_mock=True)
+    app.withdraw()
+    try:
+        mw = app.main_window
+        for tab_id, anchors in uihelp.HELP_ANCHORS.items():
+            attached = mw.help_icons.get(tab_id, [])
+            assert len(attached) == len(anchors), f"{tab_id}: found {len(attached)} of {len(anchors)}"
+    finally:
+        app._on_closing()

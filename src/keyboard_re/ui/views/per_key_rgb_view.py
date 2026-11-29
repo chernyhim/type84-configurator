@@ -18,6 +18,8 @@ from tkinter import colorchooser
 from typing import Optional, Tuple
 import customtkinter as ctk
 
+from keyboard_re.ui.i18n import t
+
 from keyboard_re.protocol.rgb import EFFECT_CUSTOM
 from keyboard_re.ui.controller import AppController
 from keyboard_re.ui.layout_data import KEY_BY_LED_SLOT
@@ -65,7 +67,7 @@ class PerKeyRGBView(ctk.CTkFrame):
 
         title = ctk.CTkLabel(
             header_frame,
-            text="Custom Per-Key RGB Matrix (Effect 0x80)",
+            text=t("Custom Per-Key RGB Matrix (Effect 0x80)"),
             font=ctk.CTkFont(size=14, weight="bold"),
             anchor="w",
         )
@@ -73,7 +75,7 @@ class PerKeyRGBView(ctk.CTkFrame):
 
         self.mode_badge = ctk.CTkLabel(
             header_frame,
-            text="Mode: Checking...",
+            text=t("Mode: Checking..."),
             font=ctk.CTkFont(size=11, weight="bold"),
             text_color="#38bdf8",
         )
@@ -81,7 +83,7 @@ class PerKeyRGBView(ctk.CTkFrame):
 
         self.activate_mode_btn = ctk.CTkButton(
             header_frame,
-            text="Activate Custom Mode",
+            text=t("Activate Custom Mode"),
             font=ctk.CTkFont(size=11),
             width=150,
             height=26,
@@ -99,7 +101,7 @@ class PerKeyRGBView(ctk.CTkFrame):
 
         sel_title = ctk.CTkLabel(
             left_col,
-            text="Key Selection Presets",
+            text=t("Key Selection Presets"),
             font=ctk.CTkFont(size=12, weight="bold"),
             anchor="w",
         )
@@ -111,7 +113,7 @@ class PerKeyRGBView(ctk.CTkFrame):
 
         b_all = ctk.CTkButton(
             sel_btn_box,
-            text="Select All (84)",
+            text=t("Select All (84)"),
             width=100,
             height=28,
             command=self.controller.select_all_leds,
@@ -120,7 +122,7 @@ class PerKeyRGBView(ctk.CTkFrame):
 
         b_desel = ctk.CTkButton(
             sel_btn_box,
-            text="Deselect All",
+            text=t("Deselect All"),
             width=85,
             height=28,
             fg_color="#475569",
@@ -131,7 +133,7 @@ class PerKeyRGBView(ctk.CTkFrame):
 
         b_wasd = ctk.CTkButton(
             sel_btn_box,
-            text="WASD",
+            text=t("WASD"),
             width=65,
             height=28,
             fg_color="#3f3f46",
@@ -142,7 +144,7 @@ class PerKeyRGBView(ctk.CTkFrame):
 
         b_arr = ctk.CTkButton(
             sel_btn_box,
-            text="Arrows",
+            text=t("Arrows"),
             width=65,
             height=28,
             fg_color="#3f3f46",
@@ -153,7 +155,7 @@ class PerKeyRGBView(ctk.CTkFrame):
 
         b_mod = ctk.CTkButton(
             sel_btn_box,
-            text="Modifiers",
+            text=t("Modifiers"),
             width=75,
             height=28,
             fg_color="#3f3f46",
@@ -165,7 +167,7 @@ class PerKeyRGBView(ctk.CTkFrame):
         # Selection Info line
         self.selection_status_label = ctk.CTkLabel(
             left_col,
-            text="Selected keys: 0 of 84",
+            text=t("Selected keys: 0 of 84"),
             font=ctk.CTkFont(size=11),
             text_color="#a1a1aa",
             anchor="w",
@@ -180,7 +182,7 @@ class PerKeyRGBView(ctk.CTkFrame):
 
         pal_title = ctk.CTkLabel(
             right_col,
-            text="Color Palette & Paint Tools",
+            text=t("Color Palette & Paint Tools"),
             font=ctk.CTkFont(size=12, weight="bold"),
             anchor="w",
         )
@@ -211,7 +213,7 @@ class PerKeyRGBView(ctk.CTkFrame):
 
         set_hex_btn = ctk.CTkButton(
             active_box,
-            text="Set",
+            text=t("Set"),
             width=45,
             height=28,
             command=self._on_hex_entered,
@@ -220,7 +222,7 @@ class PerKeyRGBView(ctk.CTkFrame):
 
         pick_btn = ctk.CTkButton(
             active_box,
-            text="Pick Color...",
+            text=t("Pick Color..."),
             width=95,
             height=28,
             command=self._on_pick_color,
@@ -230,7 +232,7 @@ class PerKeyRGBView(ctk.CTkFrame):
         # Eyedropper / Sample Color tool
         self.eyedropper_btn = ctk.CTkButton(
             active_box,
-            text="Sample Key 🧪",
+            text=t("Sample Key 🧪"),
             width=100,
             height=28,
             fg_color="#475569",
@@ -268,7 +270,7 @@ class PerKeyRGBView(ctk.CTkFrame):
 
         apply_sel_btn = ctk.CTkButton(
             btn_container,
-            text="Apply Color to Selected",
+            text=t("Apply Color to Selected"),
             font=ctk.CTkFont(weight="bold"),
             fg_color="#0284c7",
             hover_color="#0369a1",
@@ -279,7 +281,7 @@ class PerKeyRGBView(ctk.CTkFrame):
 
         clear_sel_btn = ctk.CTkButton(
             btn_container,
-            text="Turn Off Selected",
+            text=t("Turn Off Selected"),
             fg_color="#3f3f46",
             hover_color="#52525b",
             width=135,
@@ -289,7 +291,7 @@ class PerKeyRGBView(ctk.CTkFrame):
 
         fill_all_btn = ctk.CTkButton(
             btn_container,
-            text="Fill All (84)",
+            text=t("Fill All (84)"),
             fg_color="#3f3f46",
             hover_color="#52525b",
             width=110,
@@ -299,7 +301,7 @@ class PerKeyRGBView(ctk.CTkFrame):
 
         clear_all_btn = ctk.CTkButton(
             btn_container,
-            text="Turn Off All",
+            text=t("Turn Off All"),
             fg_color="#b91c1c",
             hover_color="#991b1b",
             width=110,
@@ -335,7 +337,7 @@ class PerKeyRGBView(ctk.CTkFrame):
         """Open system color chooser dialog."""
         picked = colorchooser.askcolor(
             color=self.active_color,
-            title="Pick Per-Key RGB Color",
+            title=t("Pick Per-Key RGB Color"),
             parent=self.winfo_toplevel(),
         )
         if picked and picked[1]:
@@ -383,19 +385,19 @@ class PerKeyRGBView(ctk.CTkFrame):
 
         if is_custom:
             self.mode_badge.configure(
-                text="● Custom Mode (0x80) Active",
+                text=t("● Custom Mode (0x80) Active"),
                 text_color="#22c55e",
             )
-            self.activate_mode_btn.configure(state="disabled", text="Custom Mode Active")
+            self.activate_mode_btn.configure(state="disabled", text=t("Custom Mode Active"))
         else:
             eff_name = "None"
             if profile and profile.rgb_global and profile.rgb_global.meta:
                 eff_name = profile.rgb_global.meta.name_en
             self.mode_badge.configure(
-                text=f"Current: {eff_name}",
+                text=t("Current: {eff_name}", eff_name=eff_name),
                 text_color="#f59e0b",
             )
-            self.activate_mode_btn.configure(state="normal", text="Switch to Custom (0x80)")
+            self.activate_mode_btn.configure(state="normal", text=t("Switch to Custom (0x80)"))
 
         # Update selection label
         sel_count = len(self.controller.selected_led_slots)
@@ -404,16 +406,16 @@ class PerKeyRGBView(ctk.CTkFrame):
             k_def = KEY_BY_LED_SLOT.get(slot)
             name = f"'{k_def.label}'" if k_def else f"LED {slot}"
             self.selection_status_label.configure(
-                text=f"Selected: 1 key ({name}, slot {slot})",
+                text=t("Selected: 1 key ({name}, slot {slot})", name=name, slot=slot),
                 text_color="#f4f4f5",
             )
         elif sel_count > 1:
             self.selection_status_label.configure(
-                text=f"Selected: {sel_count} of 84 keys",
+                text=t("Selected: {sel_count} of 84 keys", sel_count=sel_count),
                 text_color="#38bdf8",
             )
         else:
             self.selection_status_label.configure(
-                text="Selected: 0 keys (click keys on layout)",
+                text=t("Selected: 0 keys (click keys on layout)"),
                 text_color="#a1a1aa",
             )
