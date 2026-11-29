@@ -964,6 +964,12 @@ class AppController:
         self._notify()
         return True
 
+    def get_key_overlay(self, switch_slot: int) -> "KeyOverlay":
+        """What the keyboard picture shows on this key for the active tab."""
+        from keyboard_re.ui.overlay import key_overlay
+
+        return key_overlay(self, switch_slot)
+
     def is_key_remapped(self, switch_slot: int, layer: Optional[int] = None) -> bool:
         """Check if a physical key currently has a modified remap record relative to baseline."""
         if not self.working_profile or not self.device_state:
