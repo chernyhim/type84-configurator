@@ -22,6 +22,24 @@ from keyboard_re.ui.layout_data import (
 )
 
 
+
+def _contrast_text(hex_color: str) -> str:
+    r, g, b = (int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
+    return "#000000" if 0.299 * r + 0.587 * g + 0.114 * b > 130 else "#ffffff"
+
+
+def _muted(text_color: str) -> str:
+    return "#3f3f46" if text_color.lower() == "#000000" else "#a1a1aa"
+
+
+def _fit_font(text: str, key_width: float, base: float) -> int:
+    """Largest font (<= base) at which `text` fits in the key (approx. 0.62em per char)."""
+    size = base
+    if text:
+        size = min(base, (key_width - 6) / (0.62 * max(1, len(text))))
+    return max(6, int(round(size)))
+
+
 def _format_remap_badge(name: str) -> str:
     """Format key binding into a compact badge string (<= 6 chars)."""
     short_forms = {
@@ -217,164 +235,73 @@ class KeyboardView(ctk.CTkFrame):
                 fill_color = "#1e293b" if is_selected else "#27272a"
                 text_color = "#38bdf8" if is_selected else "#f4f4f5"
 
-            is_remapped = (
-                self.controller.active_tab == "remap"
-                and self.controller.is_key_remapped(k.switch_slot)
-            )
-            is_hall_modified = (
-                self.controller.active_tab == "hall"
-                and self.controller.is_key_hall_modified(k.switch_slot)
-            )
-            is_dks = (
-                self.controller.active_tab in ("dks", "macros")
-                and self.controller.is_key_dks(k.switch_slot)
-            )
-            is_dks_modified = (
-                self.controller.active_tab in ("dks", "macros")
-                and self.controller.is_key_dks_modified(k.switch_slot)
-            )
+            ov = self.controller.get_key_overlay(k.switch_slot)
+            if ov.fill and key_rgb is None:
+                fill_color = ov.fill
+                text_color = _contrast_text(ov.fill)
+            if ov.crossed:
+                fill_color = "#2a1215"
+                text_color = "#fca5a5"
 
             if is_selected:
-                outline_color = "#38bdf8"
-                outline_width = 3
-            elif is_remapped:
-                outline_color = "#f59e0b"
-                outline_width = 2
-            elif is_hall_modified:
-                outline_color = "#c084fc"
-                outline_width = 2
-            elif is_dks or is_dks_modified:
-                outline_color = "#06b6d4"
-                outline_width = 2
+                outline_color, outline_width, dash = "#38bdf8", 3, ()
+            elif ov.pending:
+                outline_color, outline_width, dash = "#f59e0b", 2, (4, 2)
             else:
-                outline_color = "#3f3f46"
-                outline_width = 1
+                outline_color, outline_width, dash = "#3f3f46", 1, ()
 
-            # Draw key rectangle
             self.canvas.create_rectangle(
                 x1, y1, x2, y2,
                 fill=fill_color,
                 outline=outline_color,
                 width=outline_width,
+                dash=dash,
                 tags=("key", f"led_{k.led_slot}", f"switch_{k.switch_slot}"),
             )
 
             cx = (x1 + x2) / 2.0
             cy = (y1 + y2) / 2.0
+            key_w = x2 - x1
+            key_h = y2 - y1
+            scale = self.u_size / 40.0
 
-            # Draw top-right text badge for remapped key
-            if is_remapped:
-                info = self.controller.get_key_remap_info(k.switch_slot)
-                if info and info.is_modified:
-                    if info.is_unbound:
-                        badge_txt = "OFF"
-                        badge_bg = "#450a0a"
-                        badge_border = "#ef4444"
-                        badge_fg = "#fecaca"
-                    else:
-                        badge_txt = _format_remap_badge(info.current_name)
-                        badge_bg = "#78350f"
-                        badge_border = "#f59e0b"
-                        badge_fg = "#fef3c7"
-
-                    bw = max(18, int(len(badge_txt) * 5.4 + 6))
-                    bx2 = x2 - 2
-                    bx1 = bx2 - bw
-                    by1 = y1 + 2
-                    by2 = by1 + 12
-
-                    self.canvas.create_rectangle(
-                        bx1, by1, bx2, by2,
-                        fill=badge_bg,
-                        outline=badge_border,
-                        width=1,
-                        tags=("remap_badge", f"switch_{k.switch_slot}"),
-                    )
-                    self.canvas.create_text(
-                        (bx1 + bx2) / 2.0,
-                        (by1 + by2) / 2.0,
-                        text=badge_txt,
-                        fill=badge_fg,
-                        font=("Segoe UI", 7, "bold"),
-                        tags=("remap_badge_txt", f"switch_{k.switch_slot}"),
-                    )
-                    cy += 2.5
-            elif is_hall_modified:
-                h_info = self.controller.get_hall_info(k.switch_slot)
-                if h_info and h_info.is_modified:
-                    if h_info.is_rt_enabled:
-                        badge_txt = f"RT {h_info.rt_press_mm:.1f}"
-                        badge_bg = "#581c87"
-                        badge_border = "#c084fc"
-                        badge_fg = "#f3e8ff"
-                    else:
-                        badge_txt = f"{h_info.actuation_mm:.1f}"
-                        badge_bg = "#1e1b4b"
-                        badge_border = "#818cf8"
-                        badge_fg = "#e0e7ff"
-
-                    bw = max(18, int(len(badge_txt) * 5.4 + 6))
-                    bx2 = x2 - 2
-                    bx1 = bx2 - bw
-                    by1 = y1 + 2
-                    by2 = by1 + 12
-
-                    self.canvas.create_rectangle(
-                        bx1, by1, bx2, by2,
-                        fill=badge_bg,
-                        outline=badge_border,
-                        width=1,
-                        tags=("hall_badge", f"switch_{k.switch_slot}"),
-                    )
-                    self.canvas.create_text(
-                        (bx1 + bx2) / 2.0,
-                        (by1 + by2) / 2.0,
-                        text=badge_txt,
-                        fill=badge_fg,
-                        font=("Segoe UI", 7, "bold"),
-                        tags=("hall_badge_txt", f"switch_{k.switch_slot}"),
-                    )
-                    cy += 2.5
-            elif is_dks or is_dks_modified:
-                d_info = self.controller.get_dks_info(k.switch_slot)
-                badge_txt = f"DKS #{d_info.dks_slot_index}" if (d_info and d_info.dks_slot_index is not None) else "DKS"
-                badge_bg = "#083344"
-                badge_border = "#06b6d4"
-                badge_fg = "#cffafe"
-
-                bw = max(22, int(len(badge_txt) * 5.4 + 6))
-                bx2 = x2 - 2
-                bx1 = bx2 - bw
-                by1 = y1 + 2
-                by2 = by1 + 12
-
-                self.canvas.create_rectangle(
-                    bx1, by1, bx2, by2,
-                    fill=badge_bg,
-                    outline=badge_border,
-                    width=1,
-                    tags=("dks_badge", f"switch_{k.switch_slot}"),
-                )
+            if ov.sub:
                 self.canvas.create_text(
-                    (bx1 + bx2) / 2.0,
-                    (by1 + by2) / 2.0,
-                    text=badge_txt,
-                    fill=badge_fg,
-                    font=("Segoe UI", 7, "bold"),
-                    tags=("dks_badge_txt", f"switch_{k.switch_slot}"),
+                    x1 + 3, y1 + 2,
+                    text=ov.sub,
+                    anchor="nw",
+                    fill=_muted(text_color),
+                    font=("Segoe UI", max(6, int(round(6.5 * scale)))),
+                    tags=("sub_label", f"switch_{k.switch_slot}"),
                 )
-                cy += 2.5
+                cy += 3 * scale
 
-            # Draw physical key label (never changed)
-            base_font = 7 if len(k.label) > 4 else 8
-            font_size = max(6, int(round(base_font * (self.u_size / 40.0))))
+            if ov.badge:
+                self.canvas.create_text(
+                    cx, y2 - 3,
+                    text=ov.badge,
+                    anchor="s",
+                    fill=text_color,
+                    font=("Segoe UI", max(6, int(round(6.5 * scale))), "bold"),
+                    tags=("badge", f"switch_{k.switch_slot}"),
+                )
+                cy -= 4 * scale
+
+            main_size = _fit_font(ov.main, key_w, base=(9 if ov.sub else 8) * scale)
             self.canvas.create_text(
                 cx, cy,
-                text=k.label,
+                text=ov.main,
                 fill=text_color,
-                font=("Segoe UI", font_size, "bold"),
+                font=("Segoe UI", main_size, "bold"),
                 tags=("label", f"led_{k.led_slot}"),
             )
+
+            if ov.crossed:
+                self.canvas.create_line(
+                    x1 + 3, y2 - 3, x2 - 3, y1 + 3,
+                    fill="#ef4444", width=2,
+                    tags=("crossed", f"switch_{k.switch_slot}"),
+                )
 
         self._update_selection_info()
 

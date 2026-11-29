@@ -85,3 +85,9 @@ def test_other_tabs_plain_label(ctl):
 )
 def test_short_names(name, expected):
     assert short_binding_name(name) == expected
+
+
+def test_fn_layer_key_sending_itself_shows_plain_label(ctl):
+    ctl.set_active_tab("remap")
+    ctl.set_active_remap_layer(2)
+    assert ctl.get_key_overlay(slot("LSHIFT")) == KeyOverlay(main="L-Shift")

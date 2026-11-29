@@ -109,6 +109,9 @@ def _remap_overlay(ctl: "AppController", k: KeyDefinition) -> KeyOverlay:
     l1, l2 = factory_keymaps(str(ctl.default_capture_path))
     factory = (l2 if layer == 2 else l1).get(k.remap_slot)
     is_factory = factory is not None and factory == rec.to_bytes()
+    # A key that sends its own factory L1 key (e.g. Shift on the Fn layer) is shown plainly.
+    if l1.get(k.remap_slot) == rec.to_bytes():
+        return KeyOverlay(main=k.label, pending=pending)
     # L1 "firmware default" record (02 00 00 00) means the key's own factory function.
     firmware_default = layer == 1 and rec.page_type == 0x02 and rec.scancode == 0 and not rec.is_empty
 
