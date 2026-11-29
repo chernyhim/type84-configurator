@@ -136,3 +136,12 @@ def test_configurator_check_decode_error_counts_as_not_running() -> None:
         raise UnicodeDecodeError("cp1251", b"\x98", 0, 1, "undefined")
 
     assert not is_configurator_running(garbled)
+
+
+def test_configurator_check_ignores_own_exe_processes() -> None:
+    # Headless apply-profile runs inside type84-configurator.exe itself (one-file build =
+    # bootloader parent + child). Seeing only ourselves must not count as "GUI running".
+    own = '"type84-configurator.exe","100","Console","1","80,000 K"\n"type84-configurator.exe","101","Console","1","9,000 K"\n'
+    assert not is_configurator_running(lambda: own, own_pids={100, 101})
+    other = own + '"type84-configurator.exe","555","Console","1","90,000 K"\n'
+    assert is_configurator_running(lambda: other, own_pids={100, 101})

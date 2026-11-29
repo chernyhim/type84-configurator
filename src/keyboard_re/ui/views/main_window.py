@@ -212,6 +212,16 @@ class MainWindow(ctk.CTkFrame):
         self.controller.disconnect()
 
     def _on_apply_named_profile(self, name: str) -> None:
+        if name == self.controller.active_profile_name:
+            # Already open: apply exactly what is on screen (including edits).
+            if self.controller.is_dirty:
+                self._on_apply_clicked()
+            return
+        if self.controller.has_unsaved_edits() and not self.profiles_panel.confirm(
+            t("Unsaved changes"),
+            t("Your changes will be lost. Open “{name}” anyway?", name=name),
+        ):
+            return
         try:
             self.controller.load_named_profile(name)
         except Exception as ex:
@@ -323,6 +333,9 @@ class MainWindow(ctk.CTkFrame):
         """Stop background work and detach from the controller before destroy."""
         try:
             self.controller.unsubscribe(self._on_controller_update)
+            # RemapView subscribes itself; drop it so a rebuilt UI leaves no dead callbacks.
+            if hasattr(self, "remap_view"):
+                self.controller.unsubscribe(self.remap_view.update_display)
         except Exception:
             pass
         if hasattr(self, "visualizer_view"):

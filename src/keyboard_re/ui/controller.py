@@ -153,6 +153,7 @@ class AppController:
         self.profile_manager = profile_manager or ProfileManager()
         self.profile_library = profile_library or ProfileLibrary()
         self.active_profile_name: Optional[str] = None
+        self._active_profile_saved: Optional[Profile] = None  # as last loaded/saved
         self._device_lock_factory = device_lock_factory
         self._device_lock: Optional[DeviceLock] = None
         import sys
@@ -351,6 +352,7 @@ class AppController:
         profile = self.profile_library.load(name)
         self.working_profile = profile
         self.active_profile_name = self.profile_library.path_for(name).stem
+        self._active_profile_saved = copy.deepcopy(profile)
         self.recalculate_diff()
         self._notify()
         return profile
@@ -364,7 +366,22 @@ class AppController:
         else:
             entry = self.profile_library.save(name, self.working_profile)
         self.active_profile_name = entry.name
+        self._active_profile_saved = copy.deepcopy(self.working_profile)
         self._notify()
+
+    def has_unsaved_edits(self) -> bool:
+        """Would switching to another profile lose something the user changed?
+
+        With a named profile open: edits made since it was loaded/saved.
+        Otherwise: anything not yet written to the keyboard.
+        """
+        if not self.working_profile:
+            return False
+        if self.active_profile_name and self._active_profile_saved is not None:
+            return self.profile_manager.compare_profiles(
+                self._active_profile_saved, self.working_profile
+            ).has_changes
+        return self.is_dirty
 
     def rename_named_profile(self, old: str, new: str) -> None:
         entry = self.profile_library.rename(old, new)

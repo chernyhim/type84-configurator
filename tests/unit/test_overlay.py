@@ -91,3 +91,13 @@ def test_fn_layer_key_sending_itself_shows_plain_label(ctl):
     ctl.set_active_tab("remap")
     ctl.set_active_remap_layer(2)
     assert ctl.get_key_overlay(slot("LSHIFT")) == KeyOverlay(main="L-Shift")
+
+
+def test_firmware_default_record_shows_factory_label(ctl):
+    from keyboard_re.protocol.keymap import KeyRemapRecord
+
+    ctl.set_active_tab("remap")
+    a = KEY_BY_ID["A"]
+    ctl.working_profile.remap.slots[a.remap_slot] = KeyRemapRecord(page_type=0x02)  # 02 00 00 00
+    ov = ctl.get_key_overlay(a.switch_slot)
+    assert ov.main == "A" and ov.sub == "" and not ov.crossed

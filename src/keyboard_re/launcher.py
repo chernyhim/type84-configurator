@@ -23,8 +23,8 @@ def _resolve_profile_arg(argv: List[str]) -> List[str]:
     if len(argv) < 2 or argv[1].startswith("-"):
         return argv
     given = Path(argv[1])
-    if given.is_file():
-        return argv
+    if given.is_file() or given.parent != Path("."):
+        return argv  # an explicit path is used as given, even if it no longer exists
     from keyboard_re.profile_library import ProfileLibrary
 
     try:

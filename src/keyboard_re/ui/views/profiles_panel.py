@@ -39,6 +39,7 @@ class ProfilesPanel(ctk.CTkFrame):
         self._on_error = on_error
         self.selected_name: Optional[str] = None
         self._rows: Dict[str, ctk.CTkButton] = {}
+        self.confirm: Callable[[str, str], bool] = lambda title, msg: messagebox.askyesno(title, msg, parent=self)
 
         self.grid_propagate(False)
         self.grid_columnconfigure(0, weight=1)
@@ -158,6 +159,15 @@ class ProfilesPanel(ctk.CTkFrame):
 
     # --------------------------------------------------------------- actions
     def select(self, name: str) -> None:
+        if name == self.controller.active_profile_name:
+            self.selected_name = name  # already open: keep the edits on screen
+            self._update_states()
+            return
+        if self.controller.is_connected and self.controller.has_unsaved_edits() and not self.confirm(
+            t("Unsaved changes"),
+            t("Your changes will be lost. Open “{name}” anyway?", name=name),
+        ):
+            return
         self.selected_name = name
         if self.controller.is_connected:
             try:

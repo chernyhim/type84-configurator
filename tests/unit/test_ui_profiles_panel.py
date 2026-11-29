@@ -54,7 +54,9 @@ def test_select_loads_profile_into_working_copy(root, ctl):
     ctl.set_rgb_brightness(1)
     panel.create_profile("Dim")
     ctl.discard_all_changes()
+    panel.create_profile("Bright")
     ctl.set_rgb_brightness(5)
+    panel.confirm = lambda title, msg: True
     panel.select("Dim")
     assert ctl.working_profile.rgb_global.brightness == 1
     assert ctl.active_profile_name == "Dim"
@@ -94,3 +96,60 @@ def test_active_profile_is_preselected(root, ctl):
     panel.update_display()
     assert panel.selected_name == "A"
     assert panel.apply_btn.cget("state") == "normal"
+
+
+def test_language_switch_does_not_leak_listeners():
+    app = KeyboardApp(auto_connect_mock=True)
+    app.withdraw()
+    try:
+        before = len(app.controller._listeners)
+        app.change_language("ru")
+        app.change_language("en")
+        assert len(app.controller._listeners) == before
+    finally:
+        app._on_closing()
+
+
+def test_switching_profile_with_unsaved_edits_asks_first(root, ctl):
+    panel = make_panel(root, ctl, [])
+    panel.create_profile("A")
+    panel.create_profile("B")
+    ctl.load_named_profile("A")
+    ctl.set_rgb_brightness(1 if ctl.working_profile.rgb_global.brightness != 1 else 2)
+    edited = ctl.working_profile
+    asked = []
+    panel.confirm = lambda title, msg: asked.append(msg) or False
+    panel.select("B")
+    assert asked and ctl.working_profile is edited and ctl.active_profile_name == "A"
+    panel.confirm = lambda title, msg: True
+    panel.select("B")
+    assert ctl.active_profile_name == "B"
+
+
+def test_reclicking_active_profile_keeps_edits(root, ctl):
+    panel = make_panel(root, ctl, [])
+    panel.create_profile("A")
+    ctl.set_rgb_brightness(1 if ctl.working_profile.rgb_global.brightness != 1 else 2)
+    edited = ctl.working_profile
+    panel.confirm = lambda title, msg: pytest.fail("must not ask")
+    panel.select("A")
+    assert ctl.working_profile is edited
+
+
+def test_apply_active_profile_applies_what_is_on_screen(monkeypatch):
+    import keyboard_re.ui.views.main_window as mw_mod
+
+    app = KeyboardApp(auto_connect_mock=True, controller=AppController(profile_library=ProfileLibrary(
+        __import__("pathlib").Path(__import__("tempfile").mkdtemp()))))
+    app.withdraw()
+    try:
+        ctl = app.controller
+        ctl.save_named_profile("A", create=True)
+        ctl.set_rgb_brightness(1 if ctl.working_profile.rgb_global.brightness != 1 else 2)
+        edited = ctl.working_profile
+        opened = []
+        monkeypatch.setattr(mw_mod, "ConfirmationDialog", lambda **kw: opened.append(kw))
+        app.main_window._on_apply_named_profile("A")
+        assert ctl.working_profile is edited and opened
+    finally:
+        app._on_closing()

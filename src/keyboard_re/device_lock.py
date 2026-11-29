@@ -11,7 +11,7 @@ from __future__ import annotations
 import os
 import subprocess
 from pathlib import Path
-from typing import Callable, IO, Optional, Union
+from typing import IO, Callable, Optional, Set, Union
 
 try:
     import msvcrt
@@ -85,7 +85,7 @@ class DeviceLock:
 
 def _tasklist() -> str:
     return subprocess.run(
-        ["tasklist", "/FI", f"IMAGENAME eq {CONFIGURATOR_EXE}", "/NH"],
+        ["tasklist", "/FI", f"IMAGENAME eq {CONFIGURATOR_EXE}", "/FO", "CSV", "/NH"],
         capture_output=True,
         text=True,
         errors="replace",  # tasklist writes the OEM codepage; the name we look for is ASCII
@@ -94,10 +94,39 @@ def _tasklist() -> str:
     ).stdout
 
 
-def is_configurator_running(tasklist: Callable[[], str] = _tasklist) -> bool:
-    """True if the packaged GUI (type84-configurator.exe) is running; it predates the lock."""
+def _own_pids() -> Set[int]:
+    pids = {os.getpid()}
+    try:
+        pids.add(os.getppid())  # one-file exe: the bootloader parent has our image name too
+    except (AttributeError, OSError):
+        pass
+    return pids
+
+
+def _running_pids(out: str) -> Set[int]:
+    """PIDs of configurator processes; a line with no parsable PID counts as a foreign one."""
+    pids: Set[int] = set()
+    for line in out.splitlines():
+        if CONFIGURATOR_EXE not in line.lower():
+            continue
+        fields = [f.strip().strip('"') for f in (line.split('","') if '","' in line else line.split())]
+        pid = next((int(f) for f in fields[1:] if f.isdigit()), -1)
+        pids.add(pid)
+    return pids
+
+
+def is_configurator_running(
+    tasklist: Callable[[], str] = _tasklist,
+    own_pids: Optional[Set[int]] = None,
+) -> bool:
+    """True if the packaged GUI (type84-configurator.exe) is running; it predates the lock.
+
+    The exe's own headless `apply-profile` runs under the same image name, so our own
+    process (and its one-file bootloader parent) is not counted.
+    """
     try:
         out = tasklist()
     except (OSError, subprocess.SubprocessError, ValueError):  # ValueError covers UnicodeDecodeError
         return False
-    return CONFIGURATOR_EXE in (out or "").lower()
+    mine = _own_pids() if own_pids is None else own_pids
+    return bool(_running_pids(out or "") - mine)

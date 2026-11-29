@@ -55,6 +55,8 @@ RU = {
     "Could not save profile": "Не удалось сохранить профиль",
     "Could not rename profile": "Не удалось переименовать профиль",
     "New profile": "Новый профиль",
+    "Unsaved changes": "Несохранённые изменения",
+    "Your changes will be lost. Open “{name}” anyway?": "Ваши изменения будут потеряны. Всё равно открыть «{name}»?",
     "Save profile": "Сохранение профиля",
     "Overwrite “{name}” with the current settings?": "Перезаписать «{name}» текущими настройками?",
     "Rename profile": "Переименование профиля",

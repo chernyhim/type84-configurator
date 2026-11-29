@@ -33,3 +33,15 @@ def test_mock_flag_opens_gui(monkeypatch):
     monkeypatch.setattr(launcher, "_run_gui", lambda argv: seen.setdefault("gui", argv) or 0)
     launcher.main(["--mock"])
     assert seen == {"gui": ["--mock"]}
+
+
+def test_missing_full_path_is_not_swapped_for_same_named_profile(monkeypatch, tmp_path):
+    profiles = tmp_path / "profiles"
+    profiles.mkdir()
+    (profiles / "osu.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setenv("TYPE84_PROFILES_DIR", str(profiles))
+    stale = str(tmp_path / "deck" / "osu.json")
+    seen = {}
+    monkeypatch.setattr(launcher, "_run_cli", lambda argv: seen.setdefault("cli", argv) and 0)
+    launcher.main(["apply-profile", stale])
+    assert seen["cli"] == ["apply-profile", stale]
