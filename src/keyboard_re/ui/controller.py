@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple, Union
 
+from keyboard_re.device_lock import DeviceLock
 from keyboard_re.applicator import (
     ApplyProfileResult,
     ExecutionStatus,
@@ -41,6 +42,8 @@ from keyboard_re.protocol.rgb import (
     RGB_EFFECT_CATALOG,
     RGBEffectMeta,
     RGBGlobalConfig,
+    restore_write_only_rgb_fields,
+    simulate_firmware_rgb_readback,
 )
 from keyboard_re.protocol.transport import HidTransport, MockHidTransport
 from keyboard_re.ui.layout_data import (
@@ -142,8 +145,17 @@ class AppController:
         self,
         profile_manager: Optional[ProfileManager] = None,
         default_capture_path: Optional[Path] = None,
+        device_lock_factory: Callable[[], DeviceLock] = DeviceLock,
+        profile_library: Optional["ProfileLibrary"] = None,
     ) -> None:
+        from keyboard_re.profile_library import ProfileLibrary
+
         self.profile_manager = profile_manager or ProfileManager()
+        self.profile_library = profile_library or ProfileLibrary()
+        self.active_profile_name: Optional[str] = None
+        self._active_profile_saved: Optional[Profile] = None  # as last loaded/saved
+        self._device_lock_factory = device_lock_factory
+        self._device_lock: Optional[DeviceLock] = None
         import sys
         base_dir = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[3]))
         self.default_capture_path = default_capture_path or (
@@ -229,6 +241,15 @@ class AppController:
             self.is_connected = True
         else:
             # Physical hardware connection
+            lock = self._device_lock_factory()
+            if not lock.try_acquire():
+                self.is_connected = False
+                self.connection_status_text = (
+                    "Клавиатура занята (Phone Deck меняет профиль), повторите через пару секунд"
+                )
+                self._notify()
+                return False
+            self._device_lock = lock
             try:
                 from keyboard_re.transport.native_hid import NativeHidTransport
                 self.transport = custom_transport or NativeHidTransport()
@@ -238,6 +259,7 @@ class AppController:
                 self.connection_status_text = "Connected (Physical) [0x0C45:0x80D6]"
                 self.is_connected = True
             except Exception as ex:
+                self._release_device_lock()
                 self.is_connected = False
                 self.connection_status_text = f"Connection Failed: {ex}"
                 self._notify()
@@ -262,6 +284,7 @@ class AppController:
             except Exception:
                 pass
 
+        self._release_device_lock()
         self.transport = None
         self.device_state = None
         self.working_profile = None
@@ -275,6 +298,11 @@ class AppController:
         self.primary_selected_led = None
         self.connection_status_text = "Disconnected"
         self._notify()
+
+    def _release_device_lock(self) -> None:
+        if self._device_lock is not None:
+            self._device_lock.release()
+            self._device_lock = None
 
     def discard_all_changes(self) -> None:
         """
@@ -317,6 +345,55 @@ class AppController:
         self.recalculate_diff()
         self._notify()
         return loaded
+
+    # Named profiles (sidebar) ---------------------------------------------
+    def load_named_profile(self, name: str) -> Profile:
+        """Load a named profile into the working profile (nothing is written yet)."""
+        profile = self.profile_library.load(name)
+        self.working_profile = profile
+        self.active_profile_name = self.profile_library.path_for(name).stem
+        self._active_profile_saved = copy.deepcopy(profile)
+        self.recalculate_diff()
+        self._notify()
+        return profile
+
+    def save_named_profile(self, name: str, create: bool = False) -> None:
+        """Store the working profile under `name` (create=True refuses to overwrite)."""
+        if not self.working_profile:
+            raise RuntimeError("No settings to save: connect to the keyboard first")
+        if create:
+            entry = self.profile_library.create(name, self.working_profile)
+        else:
+            entry = self.profile_library.save(name, self.working_profile)
+        self.active_profile_name = entry.name
+        self._active_profile_saved = copy.deepcopy(self.working_profile)
+        self._notify()
+
+    def has_unsaved_edits(self) -> bool:
+        """Would switching to another profile lose something the user changed?
+
+        With a named profile open: edits made since it was loaded/saved.
+        Otherwise: anything not yet written to the keyboard.
+        """
+        if not self.working_profile:
+            return False
+        if self.active_profile_name and self._active_profile_saved is not None:
+            return self.profile_manager.compare_profiles(
+                self._active_profile_saved, self.working_profile
+            ).has_changes
+        return self.is_dirty
+
+    def rename_named_profile(self, old: str, new: str) -> None:
+        entry = self.profile_library.rename(old, new)
+        if self.active_profile_name == old:
+            self.active_profile_name = entry.name
+        self._notify()
+
+    def delete_named_profile(self, name: str) -> None:
+        self.profile_library.delete(name)
+        if self.active_profile_name == name:
+            self.active_profile_name = None
+        self._notify()
 
     def list_saved_profiles(self) -> List[Dict[str, Any]]:
         """List metadata summaries for all profiles stored in profile_manager directory."""
@@ -941,6 +1018,12 @@ class AppController:
         self.recalculate_diff()
         self._notify()
         return True
+
+    def get_key_overlay(self, switch_slot: int) -> "KeyOverlay":
+        """What the keyboard picture shows on this key for the active tab."""
+        from keyboard_re.ui.overlay import key_overlay
+
+        return key_overlay(self, switch_slot)
 
     def is_key_remapped(self, switch_slot: int, layer: Optional[int] = None) -> bool:
         """Check if a physical key currently has a modified remap record relative to baseline."""
@@ -1687,7 +1770,7 @@ class AppController:
         if self.is_mock:
             applied_state = self.device_state.clone()
             if self.working_profile.rgb_global:
-                applied_state.rgb_global = copy.deepcopy(self.working_profile.rgb_global)
+                applied_state.rgb_global = simulate_firmware_rgb_readback(self.working_profile.rgb_global)
             if self.working_profile.rgb_matrix:
                 applied_state.rgb_matrix_raw = bytearray(self.working_profile.rgb_matrix)
             if self.working_profile.remap:
@@ -1719,6 +1802,10 @@ class AppController:
                 self.device_state = applied_state
             elif result.execution_result and result.execution_result.readback_state:
                 self.device_state = result.execution_result.readback_state
+
+            self.device_state.rgb_global = restore_write_only_rgb_fields(
+                self.device_state.rgb_global, self.working_profile.rgb_global
+            )
 
             self.recalculate_diff()
             self._notify()

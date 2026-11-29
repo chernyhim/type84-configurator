@@ -129,13 +129,13 @@ class TestProfileManagementAndUI(unittest.TestCase):
             bar.destroy()
 
     def test_main_window_header_profile_buttons(self):
-        """MainWindow includes Save Profile... and Load Profile... buttons in header."""
+        """MainWindow exposes file Export.../Import... buttons (in the profiles sidebar)."""
         window = MainWindow(self.root, controller=self.controller)
         try:
             self.assertTrue(hasattr(window, "save_profile_btn"))
             self.assertTrue(hasattr(window, "load_profile_btn"))
-            self.assertEqual(window.save_profile_btn.cget("text"), "Save Profile...")
-            self.assertEqual(window.load_profile_btn.cget("text"), "Load Profile...")
+            self.assertEqual(window.save_profile_btn.cget("text"), "Export...")
+            self.assertEqual(window.load_profile_btn.cget("text"), "Import...")
 
             # When connected -> normal
             window._on_controller_update()

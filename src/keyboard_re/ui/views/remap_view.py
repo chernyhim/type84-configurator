@@ -15,6 +15,8 @@ from __future__ import annotations
 from typing import Dict, List, Optional, Tuple
 import customtkinter as ctk
 
+from keyboard_re.ui.i18n import source_of, t
+
 from keyboard_re.ui.controller import AppController, KeyRemapInfo
 from keyboard_re.ui.layout_data import (
     FN_DISABLED_SWITCH_SLOTS,
@@ -172,7 +174,7 @@ class KeyRemapView(ctk.CTkFrame):
 
         self.title_label = ctk.CTkLabel(
             header,
-            text="Key Remapping (Base Layer 1)",
+            text=t("Key Remapping (Base Layer 1)"),
             font=ctk.CTkFont(size=14, weight="bold"),
             anchor="w",
         )
@@ -181,17 +183,17 @@ class KeyRemapView(ctk.CTkFrame):
         # Layer switch: Base Layer (L1) / Fn Layer (L2)
         self.layer_selector = ctk.CTkSegmentedButton(
             header,
-            values=["Base Layer (L1)", "Fn Layer (L2)"],
+            values=[t("Base Layer (L1)"), t("Fn Layer (L2)")],
             command=self._on_layer_changed,
             font=ctk.CTkFont(size=11, weight="bold"),
             width=220,
         )
-        self.layer_selector.set("Base Layer (L1)")
+        self.layer_selector.set(t("Base Layer (L1)"))
         self.layer_selector.grid(row=0, column=1, padx=15, sticky="e")
 
         self.diff_badge = ctk.CTkLabel(
             header,
-            text="0 modifications",
+            text=t("0 modifications"),
             font=ctk.CTkFont(size=11),
             text_color="#a1a1aa",
         )
@@ -205,7 +207,7 @@ class KeyRemapView(ctk.CTkFrame):
 
         card_title = ctk.CTkLabel(
             self.left_col,
-            text="Selected Physical Key",
+            text=t("Selected Physical Key"),
             font=ctk.CTkFont(size=12, weight="bold"),
             anchor="w",
         )
@@ -213,7 +215,7 @@ class KeyRemapView(ctk.CTkFrame):
 
         self.prompt_label = ctk.CTkLabel(
             self.left_col,
-            text="Click a key on the keyboard canvas\nabove to inspect and change binding.",
+            text=t("Click a key on the keyboard canvas\nabove to inspect and change binding."),
             font=ctk.CTkFont(size=11),
             text_color="#a1a1aa",
             justify="left",
@@ -226,7 +228,7 @@ class KeyRemapView(ctk.CTkFrame):
 
         self.lbl_key_identity = ctk.CTkLabel(
             self.info_box,
-            text="Physical Key: None",
+            text=t("Physical Key: None"),
             font=ctk.CTkFont(size=12, weight="bold"),
             anchor="w",
         )
@@ -234,7 +236,7 @@ class KeyRemapView(ctk.CTkFrame):
 
         self.lbl_key_slots = ctk.CTkLabel(
             self.info_box,
-            text="Switch: - | Remap: -",
+            text=t("Switch: - | Remap: -"),
             font=ctk.CTkFont(size=10),
             text_color="#a1a1aa",
             anchor="w",
@@ -243,7 +245,7 @@ class KeyRemapView(ctk.CTkFrame):
 
         self.lbl_default_binding = ctk.CTkLabel(
             self.info_box,
-            text="Factory Default: None",
+            text=t("Factory Default: None"),
             font=ctk.CTkFont(size=11),
             text_color="#94a3b8",
             anchor="w",
@@ -252,7 +254,7 @@ class KeyRemapView(ctk.CTkFrame):
 
         self.lbl_current_binding = ctk.CTkLabel(
             self.info_box,
-            text="Current Binding: None",
+            text=t("Current Binding: None"),
             font=ctk.CTkFont(size=12, weight="bold"),
             text_color="#38bdf8",
             anchor="w",
@@ -261,7 +263,7 @@ class KeyRemapView(ctk.CTkFrame):
 
         self.lbl_status_badge = ctk.CTkLabel(
             self.info_box,
-            text="Status: ● Factory Default",
+            text=t("Status: ● Factory Default"),
             font=ctk.CTkFont(size=11, weight="bold"),
             text_color="#10b981",
             anchor="w",
@@ -274,7 +276,7 @@ class KeyRemapView(ctk.CTkFrame):
 
         self.btn_unbind = ctk.CTkButton(
             actions_box,
-            text="Disable / Unbind Key",
+            text=t("Disable / Unbind Key"),
             font=ctk.CTkFont(size=11),
             fg_color="#7f1d1d",
             hover_color="#991b1b",
@@ -285,7 +287,7 @@ class KeyRemapView(ctk.CTkFrame):
 
         self.btn_reset_key = ctk.CTkButton(
             actions_box,
-            text="Reset Key to Default",
+            text=t("Reset Key to Default"),
             font=ctk.CTkFont(size=11),
             fg_color="#334155",
             hover_color="#475569",
@@ -296,7 +298,7 @@ class KeyRemapView(ctk.CTkFrame):
 
         self.btn_reset_all = ctk.CTkButton(
             actions_box,
-            text="Reset All Remaps",
+            text=t("Reset All Remaps"),
             font=ctk.CTkFont(size=11),
             fg_color="#27272a",
             hover_color="#3f3f46",
@@ -319,7 +321,7 @@ class KeyRemapView(ctk.CTkFrame):
 
         cat_title = ctk.CTkLabel(
             cat_header,
-            text="Assign New Binding (Catalog)",
+            text=t("Assign New Binding (Catalog)"),
             font=ctk.CTkFont(size=12, weight="bold"),
             anchor="w",
         )
@@ -328,10 +330,10 @@ class KeyRemapView(ctk.CTkFrame):
         # Category Selector
         self.cat_seg = ctk.CTkSegmentedButton(
             self.right_col,
-            values=["Letters", "Numbers", "Modifiers", "Navigation", "Function", "Keypad"],
+            values=[t(c) for c in CATEGORY_COLUMNS],
             command=self._on_category_selected,
         )
-        self.cat_seg.set("Letters")
+        self.cat_seg.set(t("Letters"))
         self.cat_seg.grid(row=1, column=0, padx=12, pady=(2, 6), sticky="ew")
 
         # Search Bar
@@ -341,7 +343,7 @@ class KeyRemapView(ctk.CTkFrame):
 
         self.search_entry = ctk.CTkEntry(
             search_box,
-            placeholder_text="Search key by name or hex code (e.g. Enter, F5, Ctrl, 0x04)...",
+            placeholder_text=t("Search key by name or hex code (e.g. Enter, F5, Ctrl, 0x04)..."),
             height=28,
             font=ctk.CTkFont(size=11),
         )
@@ -365,7 +367,7 @@ class KeyRemapView(ctk.CTkFrame):
 
         self.target_label = ctk.CTkLabel(
             assign_bar,
-            text="Selected Target: (click key in catalog)",
+            text=t("Selected Target: (click key in catalog)"),
             font=ctk.CTkFont(size=11),
             text_color="#a1a1aa",
             anchor="w",
@@ -374,7 +376,7 @@ class KeyRemapView(ctk.CTkFrame):
 
         self.btn_assign = ctk.CTkButton(
             assign_bar,
-            text="Assign to Selected Key",
+            text=t("Assign to Selected Key"),
             font=ctk.CTkFont(size=12, weight="bold"),
             width=180,
             height=30,
@@ -389,7 +391,7 @@ class KeyRemapView(ctk.CTkFrame):
         self._populate_catalog()
 
     def _on_category_selected(self, category: str) -> None:
-        self.current_category = category
+        self.current_category = source_of(category, CATEGORY_COLUMNS)
         self.search_entry.delete(0, "end")
         self._populate_catalog()
 
@@ -399,7 +401,7 @@ class KeyRemapView(ctk.CTkFrame):
     def _on_btn_hover(self, scancode: int, name: str) -> None:
         full = FULL_KEY_DESCRIPTIONS.get(scancode, name)
         self.target_label.configure(
-            text=f"Hover: {full} (0x{scancode:02X})",
+            text=t("Hover: {full} (0x{scancode:02X})", full=full, scancode=scancode),
             text_color="#94a3b8",
         )
 
@@ -407,12 +409,12 @@ class KeyRemapView(ctk.CTkFrame):
         if self.selected_target_scancode is not None:
             full = FULL_KEY_DESCRIPTIONS.get(self.selected_target_scancode, self.selected_target_name or "")
             self.target_label.configure(
-                text=f"Selected Target: {full} (0x{self.selected_target_scancode:02X})",
+                text=t("Selected Target: {full} (0x{selected_target_scancode:02X})", full=full, selected_target_scancode=self.selected_target_scancode),
                 text_color="#38bdf8",
             )
         else:
             self.target_label.configure(
-                text="Selected Target: (click key in catalog)",
+                text=t("Selected Target: (click key in catalog)"),
                 text_color="#a1a1aa",
             )
 
@@ -446,7 +448,7 @@ class KeyRemapView(ctk.CTkFrame):
         if not items:
             lbl_empty = ctk.CTkLabel(
                 self.catalog_scroll,
-                text="No keys match search query.",
+                text=t("No keys match search query."),
                 text_color="#a1a1aa",
                 font=ctk.CTkFont(size=11),
             )
@@ -498,7 +500,7 @@ class KeyRemapView(ctk.CTkFrame):
         self.selected_target_name = name
         full = FULL_KEY_DESCRIPTIONS.get(scancode, name)
         self.target_label.configure(
-            text=f"Selected Target: {full} (0x{scancode:02X})",
+            text=t("Selected Target: {full} (0x{scancode:02X})", full=full, scancode=scancode),
             text_color="#38bdf8",
         )
         self._update_assign_button_state()
@@ -545,7 +547,7 @@ class KeyRemapView(ctk.CTkFrame):
 
     def _on_layer_changed(self, value: str) -> None:
         """Handle layer switch between Base Layer (L1) and Fn Layer (L2)."""
-        layer = 2 if ("Fn" in value or "L2" in value) else 1
+        layer = 2 if source_of(value, ("Base Layer (L1)", "Fn Layer (L2)")) == "Fn Layer (L2)" else 1
         self.controller.set_active_remap_layer(layer)
         self.update_display()
 
@@ -563,12 +565,12 @@ class KeyRemapView(ctk.CTkFrame):
     def update_display(self) -> None:
         """Synchronize UI with controller state."""
         active_layer = getattr(self.controller, "active_remap_layer", 1)
-        expected_seg = "Base Layer (L1)" if active_layer == 1 else "Fn Layer (L2)"
+        expected_seg = t("Base Layer (L1)") if active_layer == 1 else t("Fn Layer (L2)")
         if self.layer_selector.get() != expected_seg:
             self.layer_selector.set(expected_seg)
 
-        layer_title = "Base Layer (L1)" if active_layer == 1 else "Fn Layer (L2)"
-        self.title_label.configure(text=f"Key Remapping ({layer_title})")
+        layer_title = t("Base Layer (L1)") if active_layer == 1 else t("Fn Layer (L2)")
+        self.title_label.configure(text=t("Key Remapping ({layer_title})", layer_title=layer_title))
 
         switch_slot = self.controller.selected_key_slot
         info = self.controller.get_key_remap_info(switch_slot) if switch_slot is not None else None
@@ -584,13 +586,13 @@ class KeyRemapView(ctk.CTkFrame):
 
         if remap_diff_count > 0:
             self.diff_badge.configure(
-                text=f"● {remap_diff_count} slot(s) modified in L{active_layer}",
+                text=t("● {remap_diff_count} slot(s) modified in L{active_layer}", remap_diff_count=remap_diff_count, active_layer=active_layer),
                 text_color="#fbbf24",
             )
             self.btn_reset_all.configure(state="normal")
         else:
             self.diff_badge.configure(
-                text=f"0 modifications in L{active_layer} (Identical to baseline)",
+                text=t("0 modifications in L{active_layer} (Identical to baseline)", active_layer=active_layer),
                 text_color="#a1a1aa",
             )
             self.btn_reset_all.configure(state="disabled")
@@ -611,29 +613,29 @@ class KeyRemapView(ctk.CTkFrame):
                 else f"{info.label} ({info.key_id})"
             )
             self.lbl_key_identity.configure(
-                text=f"Physical Key: {key_name}"
+                text=t("Physical Key: {key_name}", key_name=key_name)
             )
             self.lbl_key_slots.configure(
-                text=f"Switch Slot: {info.switch_slot} (0x{info.switch_slot:02X})  |  Remap Slot: {info.remap_slot} (0x{info.remap_slot:02X})"
+                text=t("Switch Slot: {switch_slot} (0x{switch_slot2:02X})  |  Remap Slot: {remap_slot} (0x{remap_slot2:02X})", switch_slot=info.switch_slot, switch_slot2=info.switch_slot, remap_slot=info.remap_slot, remap_slot2=info.remap_slot)
             )
             self.lbl_default_binding.configure(
-                text=f"Factory Default: {info.default_name}"
+                text=t("Factory Default: {default_name}", default_name=info.default_name)
             )
 
             # Binding color and label
             if info.is_unbound:
                 self.lbl_current_binding.configure(
-                    text="Current Binding: [Disabled / Unbound]",
+                    text=t("Current Binding: [Disabled / Unbound]"),
                     text_color="#ef4444",
                 )
             elif info.is_modified:
                 self.lbl_current_binding.configure(
-                    text=f"Current Binding: {info.current_name}",
+                    text=t("Current Binding: {current_name}", current_name=info.current_name),
                     text_color="#38bdf8",
                 )
             else:
                 self.lbl_current_binding.configure(
-                    text=f"Current Binding: {info.current_name}",
+                    text=t("Current Binding: {current_name}", current_name=info.current_name),
                     text_color="#f4f4f5",
                 )
 
@@ -641,27 +643,27 @@ class KeyRemapView(ctk.CTkFrame):
             if info.is_readonly:
                 if info.switch_slot in FN_DISABLED_SWITCH_SLOTS:
                     self.lbl_status_badge.configure(
-                        text="Status: 🔒 Fn Layer Protected (F1..F12 media lock)",
+                        text=t("Status: 🔒 Fn Layer Protected (F1..F12 media lock)"),
                         text_color="#f87171",
                     )
                 else:
                     self.lbl_status_badge.configure(
-                        text="Status: 🔒 System Reserved (Fn Key locked)",
+                        text=t("Status: 🔒 System Reserved (Fn Key locked)"),
                         text_color="#f87171",
                     )
             elif info.is_unbound:
                 self.lbl_status_badge.configure(
-                    text="Status: ● Disabled (Silent)",
+                    text=t("Status: ● Disabled (Silent)"),
                     text_color="#ef4444",
                 )
             elif info.is_modified:
                 self.lbl_status_badge.configure(
-                    text="Status: ● Modified (Pending Apply)",
+                    text=t("Status: ● Modified (Pending Apply)"),
                     text_color="#fbbf24",
                 )
             else:
                 self.lbl_status_badge.configure(
-                    text="Status: ● Factory Default",
+                    text=t("Status: ● Factory Default"),
                     text_color="#10b981",
                 )
 

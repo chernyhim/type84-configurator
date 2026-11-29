@@ -17,6 +17,8 @@ import tkinter as tk
 from tkinter import filedialog
 from typing import Optional, Tuple
 import customtkinter as ctk
+
+from keyboard_re.ui.i18n import source_of, t
 from PIL import ImageTk
 
 from keyboard_re.ui.controller import AppController
@@ -85,7 +87,7 @@ class VisualizerView(ctk.CTkFrame):
         # Tkinter variables
         self._loop_var = ctk.BooleanVar(value=True)
         self._grayscale_var = ctk.BooleanVar(value=False)
-        self._color_mode_var = ctk.StringVar(value="Color")
+        self._color_mode_var = ctk.StringVar(value=t("Color"))
         self._threshold_var = ctk.IntVar(value=128)
         self._hw_output_var = ctk.BooleanVar(value=False)
 
@@ -109,14 +111,14 @@ class VisualizerView(ctk.CTkFrame):
 
         title = ctk.CTkLabel(
             title_box,
-            text="Type 84 LED Matrix Visualizer",
+            text=t("Type 84 LED Matrix Visualizer"),
             font=ctk.CTkFont(size=15, weight="bold"),
         )
         title.pack(side="left")
 
         self.header_status = ctk.CTkLabel(
             title_box,
-            text="Phase 5 Interactive GUI",
+            text=t("Phase 5 Interactive GUI"),
             font=ctk.CTkFont(size=12),
             text_color="#a1a1aa",
         )
@@ -147,7 +149,7 @@ class VisualizerView(ctk.CTkFrame):
 
         lbl = ctk.CTkLabel(
             preview_frame,
-            text="Real-Time 84-Key Plate Preview",
+            text=t("Real-Time 84-Key Plate Preview"),
             font=ctk.CTkFont(size=12, weight="bold"),
             anchor="w",
         )
@@ -193,7 +195,7 @@ class VisualizerView(ctk.CTkFrame):
 
         self.time_label = ctk.CTkLabel(
             timeline_box,
-            text="00:00.0 / 00:00.0 (Frame 0/0)",
+            text=t("00:00.0 / 00:00.0 (Frame 0/0)"),
             font=ctk.CTkFont(size=11),
             text_color="#a1a1aa",
         )
@@ -205,7 +207,7 @@ class VisualizerView(ctk.CTkFrame):
 
         self.play_pause_btn = ctk.CTkButton(
             btn_bar,
-            text="▶ Play",
+            text=t("▶ Play"),
             width=90,
             fg_color="#0284c7",
             hover_color="#0369a1",
@@ -216,7 +218,7 @@ class VisualizerView(ctk.CTkFrame):
 
         self.stop_btn = ctk.CTkButton(
             btn_bar,
-            text="⏹ Stop",
+            text=t("⏹ Stop"),
             width=80,
             fg_color="#3f3f46",
             hover_color="#52525b",
@@ -227,7 +229,7 @@ class VisualizerView(ctk.CTkFrame):
 
         self.loop_switch = ctk.CTkSwitch(
             btn_bar,
-            text="Loop",
+            text=t("Loop"),
             variable=self._loop_var,
             command=self._on_loop_toggled,
             onvalue=True,
@@ -236,7 +238,7 @@ class VisualizerView(ctk.CTkFrame):
         )
         self.loop_switch.pack(side="left", padx=(0, 16))
 
-        speed_lbl = ctk.CTkLabel(btn_bar, text="Speed:", font=ctk.CTkFont(size=11))
+        speed_lbl = ctk.CTkLabel(btn_bar, text=t("Speed:"), font=ctk.CTkFont(size=11))
         speed_lbl.pack(side="left", padx=(0, 4))
 
         self.speed_menu = ctk.CTkOptionMenu(
@@ -256,7 +258,7 @@ class VisualizerView(ctk.CTkFrame):
 
         lbl = ctk.CTkLabel(
             card,
-            text="Media Source",
+            text=t("Media Source"),
             font=ctk.CTkFont(size=12, weight="bold"),
             anchor="w",
         )
@@ -264,7 +266,7 @@ class VisualizerView(ctk.CTkFrame):
 
         self.open_file_btn = ctk.CTkButton(
             card,
-            text="Open Media File...",
+            text=t("Open Media File..."),
             width=160,
             fg_color="#2563eb",
             hover_color="#1d4ed8",
@@ -274,7 +276,7 @@ class VisualizerView(ctk.CTkFrame):
 
         self.file_name_label = ctk.CTkLabel(
             card,
-            text="No media loaded",
+            text=t("No media loaded"),
             font=ctk.CTkFont(size=11, weight="bold"),
             anchor="w",
         )
@@ -282,7 +284,7 @@ class VisualizerView(ctk.CTkFrame):
 
         self.file_meta_label = ctk.CTkLabel(
             card,
-            text="Supports GIF, MP4, AVI, MKV, PNG, JPG, BMP, WebP",
+            text=t("Supports GIF, MP4, AVI, MKV, PNG, JPG, BMP, WebP"),
             font=ctk.CTkFont(size=10),
             text_color="#a1a1aa",
             anchor="w",
@@ -297,7 +299,7 @@ class VisualizerView(ctk.CTkFrame):
 
         lbl = ctk.CTkLabel(
             card,
-            text="Image Processing",
+            text=t("Image Processing"),
             font=ctk.CTkFont(size=12, weight="bold"),
             anchor="w",
         )
@@ -308,16 +310,16 @@ class VisualizerView(ctk.CTkFrame):
         scale_box.grid(row=1, column=0, padx=12, pady=(0, 6), sticky="ew")
         scale_box.grid_columnconfigure(1, weight=1)
 
-        ctk.CTkLabel(scale_box, text="Scaling:", font=ctk.CTkFont(size=11), width=65, anchor="w").grid(
+        ctk.CTkLabel(scale_box, text=t("Scaling:"), font=ctk.CTkFont(size=11), width=65, anchor="w").grid(
             row=0, column=0, sticky="w"
         )
         self.scale_menu = ctk.CTkOptionMenu(
             scale_box,
-            values=["Fit (Aspect)", "Crop (Fill)", "Stretch"],
+            values=[t("Fit (Aspect)"), t("Crop (Fill)"), t("Stretch")],
             command=self._on_scaling_changed,
             width=140,
         )
-        self.scale_menu.set("Fit (Aspect)")
+        self.scale_menu.set(t("Fit (Aspect)"))
         self.scale_menu.grid(row=0, column=1, sticky="w")
 
         # Brightness Slider
@@ -327,7 +329,7 @@ class VisualizerView(ctk.CTkFrame):
 
         self.brightness_label = ctk.CTkLabel(
             bright_box,
-            text="Brightness: 100%",
+            text=t("Brightness: 100%"),
             font=ctk.CTkFont(size=11),
             width=110,
             anchor="w",
@@ -349,12 +351,12 @@ class VisualizerView(ctk.CTkFrame):
         mode_box.grid(row=3, column=0, padx=12, pady=(0, 6), sticky="ew")
         mode_box.grid_columnconfigure(1, weight=1)
 
-        ctk.CTkLabel(mode_box, text="Color Mode:", font=ctk.CTkFont(size=11), width=75, anchor="w").grid(
+        ctk.CTkLabel(mode_box, text=t("Color Mode:"), font=ctk.CTkFont(size=11), width=75, anchor="w").grid(
             row=0, column=0, sticky="w"
         )
         self.color_mode_segmented = ctk.CTkSegmentedButton(
             mode_box,
-            values=["Color", "Grayscale", "Binary"],
+            values=[t("Color"), t("Grayscale"), t("Binary")],
             command=self._on_color_mode_changed,
             variable=self._color_mode_var,
         )
@@ -367,7 +369,7 @@ class VisualizerView(ctk.CTkFrame):
 
         self.threshold_label = ctk.CTkLabel(
             self.threshold_box,
-            text="Threshold: 128",
+            text=t("Threshold: 128"),
             font=ctk.CTkFont(size=11),
             width=110,
             anchor="w",
@@ -395,7 +397,7 @@ class VisualizerView(ctk.CTkFrame):
 
         lbl = ctk.CTkLabel(
             card,
-            text="Hardware Output (AA24 USB)",
+            text=t("Hardware Output (AA24 USB)"),
             font=ctk.CTkFont(size=12, weight="bold"),
             anchor="w",
         )
@@ -403,7 +405,7 @@ class VisualizerView(ctk.CTkFrame):
 
         self.hw_output_switch = ctk.CTkSwitch(
             card,
-            text="Send to Physical Keyboard",
+            text=t("Send to Physical Keyboard"),
             variable=self._hw_output_var,
             command=self._on_hw_output_toggled,
             onvalue=True,
@@ -413,7 +415,7 @@ class VisualizerView(ctk.CTkFrame):
 
         self.hw_status_label = ctk.CTkLabel(
             card,
-            text="Status: Hardware Output OFF (Preview Only)",
+            text=t("Status: Hardware Output OFF (Preview Only)"),
             font=ctk.CTkFont(size=11),
             text_color="#a1a1aa",
             anchor="w",
@@ -422,7 +424,7 @@ class VisualizerView(ctk.CTkFrame):
 
         self.hw_stats_label = ctk.CTkLabel(
             card,
-            text="Frames Transmitted: 0",
+            text=t("Frames Transmitted: 0"),
             font=ctk.CTkFont(size=10),
             text_color="#71717a",
             anchor="w",
@@ -435,14 +437,14 @@ class VisualizerView(ctk.CTkFrame):
     def _on_open_file_clicked(self) -> None:
         """Display file picker dialog to load media."""
         filetypes = [
-            ("Supported Media", "*.gif;*.mp4;*.avi;*.mkv;*.mov;*.png;*.jpg;*.jpeg;*.bmp;*.webp"),
-            ("Animated GIFs", "*.gif"),
+            (t("Supported Media"), "*.gif;*.mp4;*.avi;*.mkv;*.mov;*.png;*.jpg;*.jpeg;*.bmp;*.webp"),
+            (t("Animated GIFs"), "*.gif"),
             ("Videos", "*.mp4;*.avi;*.mkv;*.mov"),
             ("Images", "*.png;*.jpg;*.jpeg;*.bmp;*.webp"),
-            ("All Files", "*.*"),
+            (t("All files"), "*.*"),
         ]
         path_str = filedialog.askopenfilename(
-            title="Open Image, GIF, or Video for Visualizer",
+            title=t("Open Image, GIF, or Video for Visualizer"),
             filetypes=filetypes,
         )
         if path_str:
@@ -468,7 +470,7 @@ class VisualizerView(ctk.CTkFrame):
             self.current_filepath = path
         except Exception as exc:
             logger.error("Failed to decode media file '%s': %s", path, exc)
-            self.file_name_label.configure(text=f"Error: {exc}")
+            self.file_name_label.configure(text=t("Error: {exc}", exc=exc))
             return
 
         meta = self.decoder.metadata
@@ -508,7 +510,7 @@ class VisualizerView(ctk.CTkFrame):
         self.engine.on_error = lambda exc: self.after(0, self._on_engine_error, exc)
 
         # Enable playback buttons
-        self.play_pause_btn.configure(state="normal", text="▶ Play")
+        self.play_pause_btn.configure(state="normal", text=t("▶ Play"))
         self.stop_btn.configure(state="normal")
 
         # Decode & display initial frame 0 immediately
@@ -567,11 +569,11 @@ class VisualizerView(ctk.CTkFrame):
             cur_idx = decoded_frame.frame_index + 1
             tot_idx = self.decoder.metadata.total_frames or 1
             self.time_label.configure(
-                text=f"{cur_t:04.1f}s / {tot_t:04.1f}s (Frame {cur_idx}/{tot_idx})"
+                text=t("{cur_t:04.1f}s / {tot_t:04.1f}s (Frame {cur_idx}/{tot_idx})", cur_t=cur_t, tot_t=tot_t, cur_idx=cur_idx, tot_idx=tot_idx)
             )
 
         if self.output.is_active:
-            self.hw_stats_label.configure(text=f"Frames Transmitted: {self._frames_sent_count}")
+            self.hw_stats_label.configure(text=t("Frames Transmitted: {frames_sent_count}", frames_sent_count=self._frames_sent_count))
 
     def _render_blank_preview(self) -> None:
         """Display an unlit black keyboard plate initially."""
@@ -591,7 +593,7 @@ class VisualizerView(ctk.CTkFrame):
         """Handle hardware transmission error: deactivate switch and alert user."""
         self._hw_output_var.set(False)
         self.hw_status_label.configure(
-            text=f"Hardware Error: {exc}",
+            text=t("Hardware Error: {exc}", exc=exc),
             text_color="#ef4444",
         )
         self.update_display()
@@ -624,14 +626,14 @@ class VisualizerView(ctk.CTkFrame):
     def _update_playback_ui_state(self) -> None:
         """Synchronize play/pause button state and text."""
         if not self.engine:
-            self.play_pause_btn.configure(state="disabled", text="▶ Play", fg_color="#0284c7")
+            self.play_pause_btn.configure(state="disabled", text=t("▶ Play"), fg_color="#0284c7")
             self.stop_btn.configure(state="disabled")
             return
 
         if self.engine.state == PlaybackState.PLAYING:
-            self.play_pause_btn.configure(text="⏸ Pause", fg_color="#f59e0b", hover_color="#d97706")
+            self.play_pause_btn.configure(text=t("⏸ Pause"), fg_color="#f59e0b", hover_color="#d97706")
         else:
-            self.play_pause_btn.configure(text="▶ Play", fg_color="#0284c7", hover_color="#0369a1")
+            self.play_pause_btn.configure(text=t("▶ Play"), fg_color="#0284c7", hover_color="#0369a1")
 
     def _on_loop_toggled(self) -> None:
         """Update loop setting on active PlaybackEngine."""
@@ -681,7 +683,7 @@ class VisualizerView(ctk.CTkFrame):
             "Crop (Fill)": ScalingMode.CROP,
             "Stretch": ScalingMode.STRETCH,
         }
-        mode = mode_map.get(choice, ScalingMode.FIT)
+        mode = mode_map.get(source_of(choice, mode_map), ScalingMode.FIT)
         self.processor_config = FrameProcessorConfig(
             scaling_mode=mode,
             brightness=self.processor_config.brightness,
@@ -693,7 +695,7 @@ class VisualizerView(ctk.CTkFrame):
     def _on_brightness_changed(self, val: float) -> None:
         """Update brightness multiplier and reprocess current frame."""
         pct = int(round(val * 100))
-        self.brightness_label.configure(text=f"Brightness: {pct}%")
+        self.brightness_label.configure(text=t("Brightness: {pct}%", pct=pct))
         self.processor_config = FrameProcessorConfig(
             scaling_mode=self.processor_config.scaling_mode,
             brightness=val,
@@ -710,7 +712,7 @@ class VisualizerView(ctk.CTkFrame):
             "Binary": ColorMode.BINARY,
             "Binary / Threshold": ColorMode.BINARY,
         }
-        mode = mode_map.get(mode_str, ColorMode.COLOR)
+        mode = mode_map.get(source_of(mode_str, mode_map), ColorMode.COLOR)
 
         if mode == ColorMode.BINARY:
             self.threshold_box.grid()
@@ -728,7 +730,7 @@ class VisualizerView(ctk.CTkFrame):
     def _on_threshold_changed(self, val: float) -> None:
         """Handle binary threshold slider adjustments."""
         t_int = int(round(val))
-        self.threshold_label.configure(text=f"Threshold: {t_int}")
+        self.threshold_label.configure(text=t("Threshold: {t_int}", t_int=t_int))
         self.processor_config = FrameProcessorConfig(
             scaling_mode=self.processor_config.scaling_mode,
             brightness=self.processor_config.brightness,
@@ -766,7 +768,7 @@ class VisualizerView(ctk.CTkFrame):
             if not self.controller.is_connected or self.controller.transport is None:
                 self._hw_output_var.set(False)
                 self.hw_status_label.configure(
-                    text="Status: Connect USB keyboard first!",
+                    text=t("Status: Connect USB keyboard first!"),
                     text_color="#f59e0b",
                 )
                 return
@@ -776,7 +778,7 @@ class VisualizerView(ctk.CTkFrame):
                 self.output.start_visualizer()
                 self._frames_sent_count = 0
                 self.hw_status_label.configure(
-                    text="Status: STREAMING to Physical Keyboard (AA24)",
+                    text=t("Status: STREAMING to Physical Keyboard (AA24)"),
                     text_color="#34d399",
                 )
                 # If we have a current frame, send it immediately
@@ -787,7 +789,7 @@ class VisualizerView(ctk.CTkFrame):
                 self._hw_output_var.set(False)
                 logger.error("Failed to start hardware output: %s", exc)
                 self.hw_status_label.configure(
-                    text=f"Status: Start Failed ({exc})",
+                    text=t("Status: Start Failed ({exc})", exc=exc),
                     text_color="#ef4444",
                 )
         else:
@@ -803,7 +805,7 @@ class VisualizerView(ctk.CTkFrame):
 
         self._hw_output_var.set(False)
         self.hw_status_label.configure(
-            text="Status: Hardware Output OFF (Preview Only)",
+            text=t("Status: Hardware Output OFF (Preview Only)"),
             text_color="#a1a1aa",
         )
 
@@ -816,7 +818,7 @@ class VisualizerView(ctk.CTkFrame):
             self.hw_output_switch.configure(state="normal")
             if not self.output.is_active:
                 self.hw_status_label.configure(
-                    text="Status: Ready (Preview Only - toggle to Stream)",
+                    text=t("Status: Ready (Preview Only - toggle to Stream)"),
                     text_color="#a1a1aa",
                 )
         else:
@@ -825,7 +827,7 @@ class VisualizerView(ctk.CTkFrame):
                 self._stop_hardware_output()
             self.hw_output_switch.configure(state="disabled")
             self.hw_status_label.configure(
-                text="Status: Keyboard Disconnected (Preview Only)",
+                text=t("Status: Keyboard Disconnected (Preview Only)"),
                 text_color="#71717a",
             )
 

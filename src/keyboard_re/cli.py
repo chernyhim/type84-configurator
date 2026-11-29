@@ -698,6 +698,13 @@ def main(argv: list[str] | None = None) -> int:
     p_rgb = subparsers.add_parser("rgb-catalog", aliases=["rgb"], help="List confirmed hardware RGB effect catalog and supported controls")
     p_rgb.set_defaults(func=cmd_rgb_catalog)
 
+    # apply-profile (headless, used by Phone Deck)
+    from keyboard_re.headless import cmd_apply_profile
+    p_ap = subparsers.add_parser("apply-profile", help="Apply a saved profile JSON to the connected keyboard (no GUI)")
+    p_ap.add_argument("profile", help="Path to profile JSON")
+    p_ap.add_argument("--result", help="Write the outcome as UTF-8 JSON to this file")
+    p_ap.set_defaults(func=cmd_apply_profile)
+
     # gui
     p_gui = subparsers.add_parser("gui", help="Launch safe GUI configurator application")
     p_gui.add_argument("--mock", action="store_true", help="Launch GUI with mock device pre-connected")

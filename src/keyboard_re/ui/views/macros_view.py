@@ -12,6 +12,8 @@ from __future__ import annotations
 from typing import Dict, List, Optional
 import customtkinter as ctk
 
+from keyboard_re.ui.i18n import source_of, t
+
 from keyboard_re.protocol.keymap import HID_USAGE_NAMES
 from keyboard_re.protocol.macro import MacroAction, MacroActionType, MacroDefinition
 from keyboard_re.ui.controller import AppController
@@ -52,7 +54,7 @@ class MacrosView(ctk.CTkFrame):
         # Title
         self.title_label = ctk.CTkLabel(
             self,
-            text="Hardware Macro Editor (AA 15 / AA 25)",
+            text=t("Hardware Macro Editor (AA 15 / AA 25)"),
             font=ctk.CTkFont(size=14, weight="bold"),
             anchor="w",
         )
@@ -68,7 +70,7 @@ class MacrosView(ctk.CTkFrame):
 
         ctk.CTkLabel(
             left_frame,
-            text="Saved Macros:",
+            text=t("Saved Macros:"),
             font=ctk.CTkFont(size=12, weight="bold"),
             anchor="w",
         ).grid(row=0, column=0, padx=10, pady=(10, 5), sticky="w")
@@ -83,7 +85,7 @@ class MacrosView(ctk.CTkFrame):
 
         self.new_btn = ctk.CTkButton(
             btn_row,
-            text="+ New",
+            text=t("+ New"),
             width=70,
             command=self._on_new_macro,
         )
@@ -91,7 +93,7 @@ class MacrosView(ctk.CTkFrame):
 
         self.del_btn = ctk.CTkButton(
             btn_row,
-            text="Delete",
+            text=t("Delete"),
             width=70,
             fg_color="#7f1d1d",
             hover_color="#991b1b",
@@ -115,14 +117,14 @@ class MacrosView(ctk.CTkFrame):
 
         self.macro_id_label = ctk.CTkLabel(
             info_row,
-            text="Macro Slot: (none)",
+            text=t("Macro Slot: (none)"),
             font=ctk.CTkFont(size=12, weight="bold"),
         )
         self.macro_id_label.grid(row=0, column=0, padx=(0, 10), sticky="w")
 
         self.macro_name_entry = ctk.CTkEntry(
             info_row,
-            placeholder_text="Macro Name",
+            placeholder_text=t("Macro Name"),
             height=28,
         )
         self.macro_name_entry.grid(row=0, column=1, padx=(0, 10), sticky="ew")
@@ -135,7 +137,7 @@ class MacrosView(ctk.CTkFrame):
         add_row = ctk.CTkFrame(self.right_frame, fg_color=("#d4d4d8", "#3f3f46"), corner_radius=6)
         add_row.grid(row=3, column=0, padx=15, pady=(5, 10), sticky="ew")
 
-        ctk.CTkLabel(add_row, text="Key:", font=ctk.CTkFont(size=11, weight="bold")).pack(side="left", padx=(10, 5))
+        ctk.CTkLabel(add_row, text=t("Key:"), font=ctk.CTkFont(size=11, weight="bold")).pack(side="left", padx=(10, 5))
         self.key_menu = ctk.CTkOptionMenu(
             add_row,
             values=[name for name, _ in COMMON_MACRO_KEYS],
@@ -143,22 +145,22 @@ class MacrosView(ctk.CTkFrame):
         )
         self.key_menu.pack(side="left", padx=5)
 
-        ctk.CTkLabel(add_row, text="Event:", font=ctk.CTkFont(size=11, weight="bold")).pack(side="left", padx=(10, 5))
+        ctk.CTkLabel(add_row, text=t("Event:"), font=ctk.CTkFont(size=11, weight="bold")).pack(side="left", padx=(10, 5))
         self.event_menu = ctk.CTkOptionMenu(
             add_row,
-            values=["Tap (Down+Up)", "Press Only", "Release Only"],
+            values=[t("Tap (Down+Up)"), t("Press Only"), t("Release Only")],
             width=130,
         )
         self.event_menu.pack(side="left", padx=5)
 
-        ctk.CTkLabel(add_row, text="Delay (ms):", font=ctk.CTkFont(size=11, weight="bold")).pack(side="left", padx=(10, 5))
+        ctk.CTkLabel(add_row, text=t("Delay (ms):"), font=ctk.CTkFont(size=11, weight="bold")).pack(side="left", padx=(10, 5))
         self.delay_entry = ctk.CTkEntry(add_row, width=60, placeholder_text="50")
         self.delay_entry.insert(0, "50")
         self.delay_entry.pack(side="left", padx=5)
 
         self.add_action_btn = ctk.CTkButton(
             add_row,
-            text="+ Add Event",
+            text=t("+ Add Event"),
             width=90,
             command=self._on_add_action,
         )
@@ -170,7 +172,7 @@ class MacrosView(ctk.CTkFrame):
 
         self.clear_actions_btn = ctk.CTkButton(
             footer_row,
-            text="Clear Actions",
+            text=t("Clear Actions"),
             width=100,
             fg_color="#52525b",
             hover_color="#71717a",
@@ -180,7 +182,7 @@ class MacrosView(ctk.CTkFrame):
 
         self.save_macro_btn = ctk.CTkButton(
             footer_row,
-            text="Save to Working Profile",
+            text=t("Save to Working Profile"),
             width=170,
             fg_color="#16a34a",
             hover_color="#15803d",
@@ -199,7 +201,7 @@ class MacrosView(ctk.CTkFrame):
         if not macros:
             lbl = ctk.CTkLabel(
                 self.macro_list_scroll,
-                text="No macros defined.\nClick '+ New' to create one.",
+                text=t("No macros defined.\nClick '+ New' to create one."),
                 font=ctk.CTkFont(size=11),
                 text_color="#71717a",
                 justify="center",
@@ -214,7 +216,7 @@ class MacrosView(ctk.CTkFrame):
             is_sel = (m.macro_id == self.selected_macro_id)
             btn = ctk.CTkButton(
                 self.macro_list_scroll,
-                text=f"[{m.macro_id}] {m.name or f'Macro {m.macro_id}'} ({len(m.actions)} ev)",
+                text=t("[{macro_id}] {name} ({actions} ev)", macro_id=m.macro_id, name=m.name or f'Macro {m.macro_id}', actions=len(m.actions)),
                 fg_color="#2563eb" if is_sel else ("#d4d4d8", "#3f3f46"),
                 hover_color="#1d4ed8" if is_sel else ("#cbd5e1", "#52525b"),
                 text_color="#ffffff" if is_sel else ("#09090b", "#f4f4f5"),
@@ -242,13 +244,13 @@ class MacrosView(ctk.CTkFrame):
         self.update_display()
 
     def _render_empty_editor(self) -> None:
-        self.macro_id_label.configure(text="Macro Slot: (none)")
+        self.macro_id_label.configure(text=t("Macro Slot: (none)"))
         self.macro_name_entry.delete(0, "end")
         for widget in self.action_scroll.winfo_children():
             widget.destroy()
         lbl = ctk.CTkLabel(
             self.action_scroll,
-            text="Select or create a macro to start editing actions.",
+            text=t("Select or create a macro to start editing actions."),
             font=ctk.CTkFont(size=12),
             text_color="#71717a",
         )
@@ -259,7 +261,7 @@ class MacrosView(ctk.CTkFrame):
             self._render_empty_editor()
             return
 
-        self.macro_id_label.configure(text=f"Macro Slot #{self.selected_macro_id}:")
+        self.macro_id_label.configure(text=t("Macro Slot #{selected_macro_id}:", selected_macro_id=self.selected_macro_id))
 
         for widget in self.action_scroll.winfo_children():
             widget.destroy()
@@ -267,7 +269,7 @@ class MacrosView(ctk.CTkFrame):
         if not self._current_actions:
             lbl = ctk.CTkLabel(
                 self.action_scroll,
-                text="No actions in this macro.\nUse the '+ Add Event' controls below to add key events.",
+                text=t("No actions in this macro.\nUse the '+ Add Event' controls below to add key events."),
                 font=ctk.CTkFont(size=12),
                 text_color="#71717a",
             )
@@ -306,7 +308,7 @@ class MacrosView(ctk.CTkFrame):
 
             ctk.CTkLabel(
                 row,
-                text=f"Delay: {act.delay} ms",
+                text=t("Delay: {delay} ms", delay=act.delay),
                 font=ctk.CTkFont(size=11),
                 width=100,
             ).pack(side="left", padx=8)
@@ -359,7 +361,7 @@ class MacrosView(ctk.CTkFrame):
         except ValueError:
             delay = 50
 
-        ev_type = self.event_menu.get()
+        ev_type = source_of(self.event_menu.get(), ("Tap (Down+Up)", "Press Only", "Release Only"))
 
         if "Tap" in ev_type:
             # Add Press (delay) + Release (50ms)

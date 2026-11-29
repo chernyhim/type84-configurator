@@ -152,6 +152,25 @@ class TestAppController(unittest.TestCase):
         self.assertFalse(self.controller.is_dirty)
         self.assertEqual(self.controller.diff_count, 0)
 
+    def test_8b_ripple_spread_profile_is_synchronized_after_apply(self):
+        """Firmware reads back Ripple Spread as #FFFFFF / rainbow whatever was written.
+        After a successful apply nothing may stay "unsaved" because of that."""
+        self.controller.set_rgb_effect(EFFECT_RIPPLE_SPREAD)
+        self.controller.set_rgb_color_mode(0)
+        self.controller.set_rgb_primary_color((153, 0, 255))
+
+        result = self.controller.apply_changes(confirmed=True)
+
+        self.assertTrue(result.is_success)
+        self.assertFalse(self.controller.is_dirty)
+        self.assertEqual(self.controller.diff_count, 0)
+
+        # A later colour change on the same effect must still be detected and written.
+        self.controller.set_rgb_primary_color((255, 119, 0))
+        self.assertTrue(self.controller.is_dirty)
+        changed = self.controller.last_diff.subsystems["rgb_global"].details
+        self.assertEqual([d.parameter for d in changed], ["primary_color"])
+
     def test_9_custom_effect_0x80_is_valid_ui_effect(self):
         """Custom effect 0x80 is present in UI effects list and can be set."""
         effects = self.controller.get_rgb_effects()

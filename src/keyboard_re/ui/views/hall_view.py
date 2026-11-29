@@ -16,6 +16,8 @@ from __future__ import annotations
 from typing import Optional, Set
 import customtkinter as ctk
 
+from keyboard_re.ui.i18n import t
+
 from keyboard_re.ui.controller import AppController, KeyHallInfo, MultiKeyHallInfo
 from keyboard_re.ui.layout_data import KEY_BY_SWITCH_SLOT, PHYSICAL_84_SWITCH_SLOTS
 
@@ -56,7 +58,7 @@ class HallView(ctk.CTkFrame):
         # Header
         self.header_title = ctk.CTkLabel(
             left_col,
-            text="Selected Keys",
+            text=t("Selected Keys"),
             font=ctk.CTkFont(size=14, weight="bold"),
             anchor="w",
         )
@@ -64,7 +66,7 @@ class HallView(ctk.CTkFrame):
 
         self.header_detail = ctk.CTkLabel(
             left_col,
-            text="Click a key on the layout to edit parameters",
+            text=t("Click a key on the layout to edit parameters"),
             font=ctk.CTkFont(size=12),
             text_color="#a1a1aa",
             anchor="w",
@@ -77,10 +79,10 @@ class HallView(ctk.CTkFrame):
 
         preset_btn_configs = [
             ("WASD", lambda: self._select_group("wasd")),
-            ("Arrows", lambda: self._select_group("arrows")),
-            ("Numbers", lambda: self._select_group("numbers")),
-            ("All Keys", self.controller.select_all_leds),
-            ("Deselect", self.controller.deselect_all_leds),
+            (t("Arrows"), lambda: self._select_group("arrows")),
+            (t("Numbers"), lambda: self._select_group("numbers")),
+            (t("All Keys"), self.controller.select_all_leds),
+            (t("Deselect"), self.controller.deselect_all_leds),
         ]
         for i, (label, cmd) in enumerate(preset_btn_configs):
             btn = ctk.CTkButton(
@@ -106,7 +108,7 @@ class HallView(ctk.CTkFrame):
 
         self.actuation_title = ctk.CTkLabel(
             act_header_frame,
-            text="Actuation Point (0.10 .. 4.00 mm)",
+            text=t("Actuation Point (0.10 .. 4.00 mm)"),
             font=ctk.CTkFont(size=13, weight="bold"),
             anchor="w",
         )
@@ -114,7 +116,7 @@ class HallView(ctk.CTkFrame):
 
         self.actuation_val_label = ctk.CTkLabel(
             act_header_frame,
-            text="1.40 mm",
+            text=t("1.40 mm"),
             font=ctk.CTkFont(size=13, weight="bold"),
             text_color="#38bdf8",
             anchor="e",
@@ -160,7 +162,7 @@ class HallView(ctk.CTkFrame):
 
         self.rt_title = ctk.CTkLabel(
             rt_header_frame,
-            text="Rapid Trigger",
+            text=t("Rapid Trigger"),
             font=ctk.CTkFont(size=14, weight="bold"),
             anchor="w",
         )
@@ -168,7 +170,7 @@ class HallView(ctk.CTkFrame):
 
         self.rt_switch = ctk.CTkSwitch(
             rt_header_frame,
-            text="Enable RT",
+            text=t("Enable RT"),
             font=ctk.CTkFont(size=12, weight="bold"),
             progress_color="#0284c7",
             command=self._on_rt_toggle_change,
@@ -182,7 +184,7 @@ class HallView(ctk.CTkFrame):
 
         self.press_title = ctk.CTkLabel(
             press_header_frame,
-            text="Press Sensitivity (0.10 .. 4.00 mm)",
+            text=t("Press Sensitivity (0.10 .. 4.00 mm)"),
             font=ctk.CTkFont(size=12, weight="bold"),
             anchor="w",
         )
@@ -190,7 +192,7 @@ class HallView(ctk.CTkFrame):
 
         self.press_val_label = ctk.CTkLabel(
             press_header_frame,
-            text="0.20 mm",
+            text=t("0.20 mm"),
             font=ctk.CTkFont(size=12, weight="bold"),
             text_color="#c084fc",
             anchor="e",
@@ -213,7 +215,7 @@ class HallView(ctk.CTkFrame):
 
         self.rel_title = ctk.CTkLabel(
             rel_header_frame,
-            text="Release Sensitivity (0.10 .. 4.00 mm)",
+            text=t("Release Sensitivity (0.10 .. 4.00 mm)"),
             font=ctk.CTkFont(size=12, weight="bold"),
             anchor="w",
         )
@@ -221,7 +223,7 @@ class HallView(ctk.CTkFrame):
 
         self.rel_val_label = ctk.CTkLabel(
             rel_header_frame,
-            text="0.20 mm",
+            text=t("0.20 mm"),
             font=ctk.CTkFont(size=12, weight="bold"),
             text_color="#c084fc",
             anchor="e",
@@ -246,7 +248,7 @@ class HallView(ctk.CTkFrame):
 
         self.apply_btn = ctk.CTkButton(
             actions_frame,
-            text="Apply to Selected",
+            text=t("Apply to Selected"),
             font=ctk.CTkFont(size=12, weight="bold"),
             fg_color="#0284c7",
             hover_color="#0369a1",
@@ -256,7 +258,7 @@ class HallView(ctk.CTkFrame):
 
         self.reset_sel_btn = ctk.CTkButton(
             actions_frame,
-            text="Reset Selected",
+            text=t("Reset Selected"),
             font=ctk.CTkFont(size=12),
             fg_color="#3f3f46",
             hover_color="#52525b",
@@ -266,7 +268,7 @@ class HallView(ctk.CTkFrame):
 
         self.reset_all_btn = ctk.CTkButton(
             actions_frame,
-            text="Reset All",
+            text=t("Reset All"),
             font=ctk.CTkFont(size=12),
             fg_color="#3f3f46",
             hover_color="#52525b",
@@ -283,7 +285,7 @@ class HallView(ctk.CTkFrame):
 
     def _set_actuation_quick(self, value_mm: float) -> None:
         self.actuation_slider.set(value_mm)
-        self.actuation_val_label.configure(text=f"{value_mm:.2f} mm")
+        self.actuation_val_label.configure(text=t("{value_mm:.2f} mm", value_mm=value_mm))
 
     # -------------------------------------------------------------------------
     # Slider & Control Event Handlers
@@ -293,21 +295,21 @@ class HallView(ctk.CTkFrame):
         if self._is_updating_ui:
             return
         val_clamped = round(float(value), 2)
-        self.actuation_val_label.configure(text=f"{val_clamped:.2f} mm")
+        self.actuation_val_label.configure(text=t("{val_clamped:.2f} mm", val_clamped=val_clamped))
 
     def _on_press_slider_change(self, value: float) -> None:
         if self._is_updating_ui:
             return
         val_clamped = round(float(value), 2)
         self._cached_rt_press = val_clamped
-        self.press_val_label.configure(text=f"{val_clamped:.2f} mm")
+        self.press_val_label.configure(text=t("{val_clamped:.2f} mm", val_clamped=val_clamped))
 
     def _on_release_slider_change(self, value: float) -> None:
         if self._is_updating_ui:
             return
         val_clamped = round(float(value), 2)
         self._cached_rt_release = val_clamped
-        self.rel_val_label.configure(text=f"{val_clamped:.2f} mm")
+        self.rel_val_label.configure(text=t("{val_clamped:.2f} mm", val_clamped=val_clamped))
 
     def _on_rt_toggle_change(self) -> None:
         if self._is_updating_ui:
@@ -327,11 +329,11 @@ class HallView(ctk.CTkFrame):
             rel = max(0.10, self._cached_rt_release)
             self.press_slider.set(press)
             self.rel_slider.set(rel)
-            self.press_val_label.configure(text=f"{press:.2f} mm", text_color="#c084fc")
-            self.rel_val_label.configure(text=f"{rel:.2f} mm", text_color="#c084fc")
+            self.press_val_label.configure(text=t("{press:.2f} mm", press=press), text_color="#c084fc")
+            self.rel_val_label.configure(text=t("{rel:.2f} mm", rel=rel), text_color="#c084fc")
         else:
-            self.press_val_label.configure(text="OFF (0.00 mm)", text_color="#71717a")
-            self.rel_val_label.configure(text="OFF (0.00 mm)", text_color="#71717a")
+            self.press_val_label.configure(text=t("OFF (0.00 mm)"), text_color="#71717a")
+            self.rel_val_label.configure(text=t("OFF (0.00 mm)"), text_color="#71717a")
 
     # -------------------------------------------------------------------------
     # Actions
@@ -380,9 +382,9 @@ class HallView(ctk.CTkFrame):
             count = len(slots)
 
             if count == 0:
-                self.header_title.configure(text="No Keys Selected")
+                self.header_title.configure(text=t("No Keys Selected"))
                 self.header_detail.configure(
-                    text="Click a key on the layout or select a group above to begin",
+                    text=t("Click a key on the layout or select a group above to begin"),
                     text_color="#a1a1aa",
                 )
                 self.actuation_val_label.configure(text="--", text_color="#71717a")
@@ -407,23 +409,23 @@ class HallView(ctk.CTkFrame):
                 k_def = KEY_BY_SWITCH_SLOT.get(slot)
                 info = self.controller.get_hall_info(slot)
 
-                lbl = k_def.label if k_def else f"Switch {slot}"
+                lbl = k_def.label if k_def else t("Switch {slot}", slot=slot)
                 mod_txt = " [Modified]" if (info and info.is_modified) else ""
-                self.header_title.configure(text=f"Selected Key: '{lbl}' (Switch {slot}){mod_txt}")
+                self.header_title.configure(text=t("Selected Key: '{lbl}' (Switch {slot}){mod_txt}", lbl=lbl, slot=slot, mod_txt=mod_txt))
 
                 if info:
                     rt_status_txt = (
                         f"RT: {info.rt_press_mm:.2f} / {info.rt_release_mm:.2f} mm"
                         if info.is_rt_enabled
-                        else "RT: OFF"
+                        else t("RT: OFF")
                     )
                     self.header_detail.configure(
-                        text=f"Default: Actuation {info.default_actuation_mm:.2f} mm  |  {rt_status_txt}",
+                        text=t("Default: Actuation {default_actuation_mm:.2f} mm  |  {rt_status_txt}", default_actuation_mm=info.default_actuation_mm, rt_status_txt=rt_status_txt),
                         text_color="#f4f4f5",
                     )
                     self.actuation_slider.set(info.actuation_mm)
                     self.actuation_val_label.configure(
-                        text=f"{info.actuation_mm:.2f} mm",
+                        text=t("{actuation_mm:.2f} mm", actuation_mm=info.actuation_mm),
                         text_color="#38bdf8",
                     )
 
@@ -442,17 +444,17 @@ class HallView(ctk.CTkFrame):
                 disp_keys = ", ".join(m_info.key_labels[:8])
                 more_txt = f" ... (+{count - 8} more)" if count > 8 else ""
                 mod_txt = " [Modified]" if m_info.is_any_modified else ""
-                self.header_title.configure(text=f"Selected: {count} keys ({disp_keys}{more_txt}){mod_txt}")
+                self.header_title.configure(text=t("Selected: {count} keys ({disp_keys}{more_txt}){mod_txt}", count=count, disp_keys=disp_keys, more_txt=more_txt, mod_txt=mod_txt))
 
                 # Actuation display
                 if not m_info.has_mixed_actuation and m_info.actuation_mm is not None:
                     self.actuation_slider.set(m_info.actuation_mm)
                     self.actuation_val_label.configure(
-                        text=f"{m_info.actuation_mm:.2f} mm",
+                        text=t("{actuation_mm:.2f} mm", actuation_mm=m_info.actuation_mm),
                         text_color="#38bdf8",
                     )
                 else:
-                    self.actuation_val_label.configure(text="Mixed", text_color="#f59e0b")
+                    self.actuation_val_label.configure(text=t("Mixed"), text_color="#f59e0b")
 
                 # RT display
                 if not m_info.has_mixed_rt and m_info.is_rt_enabled is not None:
@@ -473,14 +475,14 @@ class HallView(ctk.CTkFrame):
                     if bool(self.rt_switch.get()):
                         self._update_rt_slider_states(True)
                         if m_info.rt_press_mm is None:
-                            self.press_val_label.configure(text="Mixed", text_color="#f59e0b")
+                            self.press_val_label.configure(text=t("Mixed"), text_color="#f59e0b")
                         if m_info.rt_release_mm is None:
-                            self.rel_val_label.configure(text="Mixed", text_color="#f59e0b")
+                            self.rel_val_label.configure(text=t("Mixed"), text_color="#f59e0b")
                     else:
                         self._update_rt_slider_states(False)
 
                 self.header_detail.configure(
-                    text="Values apply uniformly to all selected keys on 'Apply to Selected'",
+                    text=t("Values apply uniformly to all selected keys on 'Apply to Selected'"),
                     text_color="#a1a1aa",
                 )
         finally:

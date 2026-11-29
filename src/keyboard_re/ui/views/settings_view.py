@@ -15,6 +15,8 @@ from __future__ import annotations
 from typing import Optional
 import customtkinter as ctk
 
+from keyboard_re.ui.i18n import t
+
 from keyboard_re.protocol.read import GameModeResponse
 from keyboard_re.ui.controller import AppController
 
@@ -42,7 +44,7 @@ class SettingsView(ctk.CTkFrame):
         # Title
         self.title_label = ctk.CTkLabel(
             self,
-            text="Device Settings & Performance (AA 11 / AA 21)",
+            text=t("Device Settings & Performance (AA 11 / AA 21)"),
             font=ctk.CTkFont(size=14, weight="bold"),
             anchor="w",
         )
@@ -57,7 +59,7 @@ class SettingsView(ctk.CTkFrame):
         # 1. Polling Rate
         ctk.CTkLabel(
             left_frame,
-            text="Polling Rate (Report Rate):",
+            text=t("Polling Rate (Report Rate):"),
             font=ctk.CTkFont(size=12, weight="bold"),
             anchor="w",
         ).pack(anchor="w", pady=(5, 2))
@@ -72,7 +74,7 @@ class SettingsView(ctk.CTkFrame):
         # 2. Stability Mode Switch
         self.stability_switch = ctk.CTkSwitch(
             left_frame,
-            text="Stability Mode (Hall Sensor Filter)",
+            text=t("Stability Mode (Hall Sensor Filter)"),
             font=ctk.CTkFont(size=12),
             command=self._on_stability_changed,
         )
@@ -81,7 +83,7 @@ class SettingsView(ctk.CTkFrame):
         # 3. Auto Calibration Switch
         self.auto_cal_switch = ctk.CTkSwitch(
             left_frame,
-            text="Auto Calibration (Magnetic Self-Cal)",
+            text=t("Auto Calibration (Magnetic Self-Cal)"),
             font=ctk.CTkFont(size=12),
             command=self._on_auto_cal_changed,
         )
@@ -90,7 +92,7 @@ class SettingsView(ctk.CTkFrame):
         # 4. OS System Mode
         ctk.CTkLabel(
             left_frame,
-            text="Operating System Layout Mode:",
+            text=t("Operating System Layout Mode:"),
             font=ctk.CTkFont(size=12, weight="bold"),
             anchor="w",
         ).pack(anchor="w", pady=(5, 2))
@@ -111,7 +113,7 @@ class SettingsView(ctk.CTkFrame):
         # 5. Game Mode (Win Key Lock)
         self.game_mode_switch = ctk.CTkSwitch(
             right_frame,
-            text="Game Mode (Lock Windows Key)",
+            text=t("Game Mode (Lock Windows Key)"),
             font=ctk.CTkFont(size=12),
             command=self._on_game_mode_changed,
         )
@@ -120,7 +122,7 @@ class SettingsView(ctk.CTkFrame):
         # 6. Fn Switch
         self.fn_switch = ctk.CTkSwitch(
             right_frame,
-            text="Fn Switch (Swap Fn Default Layer)",
+            text=t("Fn Switch (Swap Fn Default Layer)"),
             font=ctk.CTkFont(size=12),
             command=self._on_fn_switch_changed,
         )
@@ -129,7 +131,7 @@ class SettingsView(ctk.CTkFrame):
         # 7. Sleep Timeout Slider
         self.sleep_label = ctk.CTkLabel(
             right_frame,
-            text="Sleep Timeout: 1 min",
+            text=t("Sleep Timeout: 1 min"),
             font=ctk.CTkFont(size=12, weight="bold"),
             anchor="w",
         )
@@ -147,7 +149,7 @@ class SettingsView(ctk.CTkFrame):
         # 8. Key Delay Debounce Slider
         self.delay_label = ctk.CTkLabel(
             right_frame,
-            text="Debounce Delay: 0 ms",
+            text=t("Debounce Delay: 0 ms"),
             font=ctk.CTkFont(size=12, weight="bold"),
             anchor="w",
         )
@@ -165,7 +167,7 @@ class SettingsView(ctk.CTkFrame):
         # 9. Deadzones
         self.deadzone_label = ctk.CTkLabel(
             right_frame,
-            text="Deadzones (Top / Bottom): 0.00 mm / 0.00 mm",
+            text=t("Deadzones (Top / Bottom): 0.00 mm / 0.00 mm"),
             font=ctk.CTkFont(size=12, weight="bold"),
             anchor="w",
         )
@@ -200,7 +202,7 @@ class SettingsView(ctk.CTkFrame):
 
         self.reset_btn = ctk.CTkButton(
             action_row,
-            text="Reset Settings to Device Defaults",
+            text=t("Reset Settings to Device Defaults"),
             font=ctk.CTkFont(size=12),
             fg_color="#3f3f46",
             hover_color="#52525b",
@@ -246,17 +248,17 @@ class SettingsView(ctk.CTkFrame):
 
             # Sleep
             self.sleep_slider.set(info.sleep_time)
-            self.sleep_label.configure(text=f"Sleep Timeout: {info.sleep_time} min")
+            self.sleep_label.configure(text=t("Sleep Timeout: {sleep_time} min", sleep_time=info.sleep_time))
 
             # Key Delay
             self.delay_slider.set(info.key_delay)
-            self.delay_label.configure(text=f"Debounce Delay: {info.key_delay} ms")
+            self.delay_label.configure(text=t("Debounce Delay: {key_delay} ms", key_delay=info.key_delay))
 
             # Deadzones
             self.top_deadzone_slider.set(info.top_deadzone)
             self.bottom_deadzone_slider.set(info.bottom_deadzone)
             self.deadzone_label.configure(
-                text=f"Deadzones (Top / Bottom): {info.top_deadzone:.2f} mm / {info.bottom_deadzone:.2f} mm"
+                text=t("Deadzones (Top / Bottom): {top_deadzone:.2f} mm / {bottom_deadzone:.2f} mm", top_deadzone=info.top_deadzone, bottom_deadzone=info.bottom_deadzone)
             )
         finally:
             self._updating = False
@@ -299,13 +301,13 @@ class SettingsView(ctk.CTkFrame):
 
     def _on_sleep_slider_changed(self, value: float) -> None:
         val = int(round(value))
-        self.sleep_label.configure(text=f"Sleep Timeout: {val} min")
+        self.sleep_label.configure(text=t("Sleep Timeout: {val} min", val=val))
         if not self._updating:
             self.controller.set_sleep_time(val)
 
     def _on_delay_slider_changed(self, value: float) -> None:
         val = int(round(value))
-        self.delay_label.configure(text=f"Debounce Delay: {val} ms")
+        self.delay_label.configure(text=t("Debounce Delay: {val} ms", val=val))
         if not self._updating:
             self.controller.set_key_delay(val)
 
@@ -313,7 +315,7 @@ class SettingsView(ctk.CTkFrame):
         top_val = round(self.top_deadzone_slider.get(), 2)
         bottom_val = round(self.bottom_deadzone_slider.get(), 2)
         self.deadzone_label.configure(
-            text=f"Deadzones (Top / Bottom): {top_val:.2f} mm / {bottom_val:.2f} mm"
+            text=t("Deadzones (Top / Bottom): {top_val:.2f} mm / {bottom_val:.2f} mm", top_val=top_val, bottom_val=bottom_val)
         )
         if not self._updating:
             self.controller.set_deadzones(top_val, bottom_val)

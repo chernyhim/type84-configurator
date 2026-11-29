@@ -14,6 +14,32 @@ from keyboard_re.visualizer.canvas import KeyboardCanvas
 from keyboard_re.visualizer.frame import RGBFrame
 
 
+_FONT_CANDIDATES = (
+    r"C:\Windows\Fonts\segoeui.ttf",
+    r"C:\Windows\Fonts\seguisym.ttf",
+    "DejaVuSans.ttf",
+)
+_font_cache: dict = {}
+
+
+def label_font(size: int):
+    """A TrueType font that has arrow glyphs; PIL's bitmap default only as last resort."""
+    if size not in _font_cache:
+        font = None
+        for path in _FONT_CANDIDATES:
+            try:
+                font = ImageFont.truetype(path, size)
+                break
+            except OSError:
+                continue
+        _font_cache[size] = font or ImageFont.load_default()
+    return _font_cache[size]
+
+
+def preview_label(label: str) -> str:
+    return label
+
+
 class CanvasPreviewRenderer:
     """
     Renders an RGBFrame into a PIL Image simulating the physical Type 84 keyboard.
@@ -88,15 +114,18 @@ class CanvasPreviewRenderer:
             if labels_enabled:
                 lum = 0.299 * color[0] + 0.587 * color[1] + 0.114 * color[2]
                 text_color = (30, 30, 30) if lum > 140 else (220, 220, 220)
-                # Simple fallback text drawing without requiring external font files
-                short_lbl = k.label[:4]
-                # Center label roughly
-                text_x = (x1 + x2) / 2.0
-                text_y = (y1 + y2) / 2.0
+                lbl = preview_label(k.label)
+                size = max(7, int(self.u_size * 0.28))
+                font = label_font(size)
+                # Shrink until the label fits the keycap width.
+                while size > 6 and draw.textlength(lbl, font=font) > (x2 - x1) - 4:
+                    size -= 1
+                    font = label_font(size)
                 draw.text(
-                    (text_x, text_y),
-                    short_lbl,
+                    ((x1 + x2) / 2.0, (y1 + y2) / 2.0),
+                    lbl,
                     fill=text_color,
+                    font=font,
                     anchor="mm",
                 )
 

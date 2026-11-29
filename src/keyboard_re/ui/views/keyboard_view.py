@@ -11,6 +11,8 @@ import tkinter as tk
 from typing import Dict, Optional, Tuple
 import customtkinter as ctk
 
+from keyboard_re.ui.i18n import t
+
 from keyboard_re.protocol.keymap import HID_USAGE_NAMES
 from keyboard_re.protocol.rgb import EFFECT_CUSTOM
 from keyboard_re.ui.controller import AppController
@@ -20,6 +22,24 @@ from keyboard_re.ui.layout_data import (
     TYPE84_LAYOUT,
     KeyDefinition,
 )
+
+
+
+def _contrast_text(hex_color: str) -> str:
+    r, g, b = (int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
+    return "#000000" if 0.299 * r + 0.587 * g + 0.114 * b > 130 else "#ffffff"
+
+
+def _muted(text_color: str) -> str:
+    return "#3f3f46" if text_color.lower() == "#000000" else "#a1a1aa"
+
+
+def _fit_font(text: str, key_width: float, base: float) -> int:
+    """Largest font (<= base) at which `text` fits in the key (approx. 0.62em per char)."""
+    size = base
+    if text:
+        size = min(base, (key_width - 6) / (0.62 * max(1, len(text))))
+    return max(6, int(round(size)))
 
 
 def _format_remap_badge(name: str) -> str:
@@ -124,7 +144,7 @@ class KeyboardView(ctk.CTkFrame):
 
         self.selection_label = ctk.CTkLabel(
             self.info_bar,
-            text="Click a key on the keyboard layout to inspect identity",
+            text=t("Click a key on the keyboard layout to inspect identity"),
             font=ctk.CTkFont(size=12),
             text_color="#a1a1aa",
             anchor="w",
@@ -133,7 +153,7 @@ class KeyboardView(ctk.CTkFrame):
 
         self.deselect_btn = ctk.CTkButton(
             self.info_bar,
-            text="Deselect All",
+            text=t("Deselect All"),
             width=90,
             height=26,
             font=ctk.CTkFont(size=11),
@@ -217,164 +237,73 @@ class KeyboardView(ctk.CTkFrame):
                 fill_color = "#1e293b" if is_selected else "#27272a"
                 text_color = "#38bdf8" if is_selected else "#f4f4f5"
 
-            is_remapped = (
-                self.controller.active_tab == "remap"
-                and self.controller.is_key_remapped(k.switch_slot)
-            )
-            is_hall_modified = (
-                self.controller.active_tab == "hall"
-                and self.controller.is_key_hall_modified(k.switch_slot)
-            )
-            is_dks = (
-                self.controller.active_tab in ("dks", "macros")
-                and self.controller.is_key_dks(k.switch_slot)
-            )
-            is_dks_modified = (
-                self.controller.active_tab in ("dks", "macros")
-                and self.controller.is_key_dks_modified(k.switch_slot)
-            )
+            ov = self.controller.get_key_overlay(k.switch_slot)
+            if ov.fill and key_rgb is None:
+                fill_color = ov.fill
+                text_color = _contrast_text(ov.fill)
+            if ov.crossed:
+                fill_color = "#2a1215"
+                text_color = "#fca5a5"
 
             if is_selected:
-                outline_color = "#38bdf8"
-                outline_width = 3
-            elif is_remapped:
-                outline_color = "#f59e0b"
-                outline_width = 2
-            elif is_hall_modified:
-                outline_color = "#c084fc"
-                outline_width = 2
-            elif is_dks or is_dks_modified:
-                outline_color = "#06b6d4"
-                outline_width = 2
+                outline_color, outline_width, dash = "#38bdf8", 3, ()
+            elif ov.pending:
+                outline_color, outline_width, dash = "#f59e0b", 2, (4, 2)
             else:
-                outline_color = "#3f3f46"
-                outline_width = 1
+                outline_color, outline_width, dash = "#3f3f46", 1, ()
 
-            # Draw key rectangle
             self.canvas.create_rectangle(
                 x1, y1, x2, y2,
                 fill=fill_color,
                 outline=outline_color,
                 width=outline_width,
+                dash=dash,
                 tags=("key", f"led_{k.led_slot}", f"switch_{k.switch_slot}"),
             )
 
             cx = (x1 + x2) / 2.0
             cy = (y1 + y2) / 2.0
+            key_w = x2 - x1
+            key_h = y2 - y1
+            scale = self.u_size / 40.0
 
-            # Draw top-right text badge for remapped key
-            if is_remapped:
-                info = self.controller.get_key_remap_info(k.switch_slot)
-                if info and info.is_modified:
-                    if info.is_unbound:
-                        badge_txt = "OFF"
-                        badge_bg = "#450a0a"
-                        badge_border = "#ef4444"
-                        badge_fg = "#fecaca"
-                    else:
-                        badge_txt = _format_remap_badge(info.current_name)
-                        badge_bg = "#78350f"
-                        badge_border = "#f59e0b"
-                        badge_fg = "#fef3c7"
-
-                    bw = max(18, int(len(badge_txt) * 5.4 + 6))
-                    bx2 = x2 - 2
-                    bx1 = bx2 - bw
-                    by1 = y1 + 2
-                    by2 = by1 + 12
-
-                    self.canvas.create_rectangle(
-                        bx1, by1, bx2, by2,
-                        fill=badge_bg,
-                        outline=badge_border,
-                        width=1,
-                        tags=("remap_badge", f"switch_{k.switch_slot}"),
-                    )
-                    self.canvas.create_text(
-                        (bx1 + bx2) / 2.0,
-                        (by1 + by2) / 2.0,
-                        text=badge_txt,
-                        fill=badge_fg,
-                        font=("Segoe UI", 7, "bold"),
-                        tags=("remap_badge_txt", f"switch_{k.switch_slot}"),
-                    )
-                    cy += 2.5
-            elif is_hall_modified:
-                h_info = self.controller.get_hall_info(k.switch_slot)
-                if h_info and h_info.is_modified:
-                    if h_info.is_rt_enabled:
-                        badge_txt = f"RT {h_info.rt_press_mm:.1f}"
-                        badge_bg = "#581c87"
-                        badge_border = "#c084fc"
-                        badge_fg = "#f3e8ff"
-                    else:
-                        badge_txt = f"{h_info.actuation_mm:.1f}"
-                        badge_bg = "#1e1b4b"
-                        badge_border = "#818cf8"
-                        badge_fg = "#e0e7ff"
-
-                    bw = max(18, int(len(badge_txt) * 5.4 + 6))
-                    bx2 = x2 - 2
-                    bx1 = bx2 - bw
-                    by1 = y1 + 2
-                    by2 = by1 + 12
-
-                    self.canvas.create_rectangle(
-                        bx1, by1, bx2, by2,
-                        fill=badge_bg,
-                        outline=badge_border,
-                        width=1,
-                        tags=("hall_badge", f"switch_{k.switch_slot}"),
-                    )
-                    self.canvas.create_text(
-                        (bx1 + bx2) / 2.0,
-                        (by1 + by2) / 2.0,
-                        text=badge_txt,
-                        fill=badge_fg,
-                        font=("Segoe UI", 7, "bold"),
-                        tags=("hall_badge_txt", f"switch_{k.switch_slot}"),
-                    )
-                    cy += 2.5
-            elif is_dks or is_dks_modified:
-                d_info = self.controller.get_dks_info(k.switch_slot)
-                badge_txt = f"DKS #{d_info.dks_slot_index}" if (d_info and d_info.dks_slot_index is not None) else "DKS"
-                badge_bg = "#083344"
-                badge_border = "#06b6d4"
-                badge_fg = "#cffafe"
-
-                bw = max(22, int(len(badge_txt) * 5.4 + 6))
-                bx2 = x2 - 2
-                bx1 = bx2 - bw
-                by1 = y1 + 2
-                by2 = by1 + 12
-
-                self.canvas.create_rectangle(
-                    bx1, by1, bx2, by2,
-                    fill=badge_bg,
-                    outline=badge_border,
-                    width=1,
-                    tags=("dks_badge", f"switch_{k.switch_slot}"),
-                )
+            if ov.sub:
                 self.canvas.create_text(
-                    (bx1 + bx2) / 2.0,
-                    (by1 + by2) / 2.0,
-                    text=badge_txt,
-                    fill=badge_fg,
-                    font=("Segoe UI", 7, "bold"),
-                    tags=("dks_badge_txt", f"switch_{k.switch_slot}"),
+                    x1 + 3, y1 + 2,
+                    text=ov.sub,
+                    anchor="nw",
+                    fill=_muted(text_color),
+                    font=("Segoe UI", max(6, int(round(6.5 * scale)))),
+                    tags=("sub_label", f"switch_{k.switch_slot}"),
                 )
-                cy += 2.5
+                cy += 3 * scale
 
-            # Draw physical key label (never changed)
-            base_font = 7 if len(k.label) > 4 else 8
-            font_size = max(6, int(round(base_font * (self.u_size / 40.0))))
+            if ov.badge:
+                self.canvas.create_text(
+                    cx, y2 - 3,
+                    text=ov.badge,
+                    anchor="s",
+                    fill=text_color,
+                    font=("Segoe UI", max(6, int(round(6.5 * scale))), "bold"),
+                    tags=("badge", f"switch_{k.switch_slot}"),
+                )
+                cy -= 4 * scale
+
+            main_size = _fit_font(ov.main, key_w, base=(9 if ov.sub else 8) * scale)
             self.canvas.create_text(
                 cx, cy,
-                text=k.label,
+                text=ov.main,
                 fill=text_color,
-                font=("Segoe UI", font_size, "bold"),
+                font=("Segoe UI", main_size, "bold"),
                 tags=("label", f"led_{k.led_slot}"),
             )
+
+            if ov.crossed:
+                self.canvas.create_line(
+                    x1 + 3, y2 - 3, x2 - 3, y1 + 3,
+                    fill="#ef4444", width=2,
+                    tags=("crossed", f"switch_{k.switch_slot}"),
+                )
 
         self._update_selection_info()
 
@@ -463,7 +392,7 @@ class KeyboardView(ctk.CTkFrame):
                     info = self.controller.get_key_remap_info(k.switch_slot)
                     cur_binding = info.current_name if info else "Default"
                     self.selection_label.configure(
-                        text=f"Selected Key: '{k.label}' ({k.key_id})  |  Switch: {k.switch_slot} (0x{k.switch_slot:02X})  |  Remap Slot: {k.remap_slot} (0x{k.remap_slot:02X})  |  Binding: {cur_binding}",
+                        text=t("Selected Key: '{label}' ({key_id})  |  Switch: {switch_slot} (0x{switch_slot2:02X})  |  Remap Slot: {remap_slot} (0x{remap_slot2:02X})  |  Binding: {cur_binding}", label=k.label, key_id=k.key_id, switch_slot=k.switch_slot, switch_slot2=k.switch_slot, remap_slot=k.remap_slot, remap_slot2=k.remap_slot, cur_binding=cur_binding),
                         text_color="#f4f4f5",
                     )
                 elif self.controller.active_tab == "hall":
@@ -472,12 +401,12 @@ class KeyboardView(ctk.CTkFrame):
                         rt_str = f"RT: {h_info.rt_press_mm:.2f}/{h_info.rt_release_mm:.2f} mm" if h_info.is_rt_enabled else "RT: OFF"
                         mod_str = " | [Modified]" if h_info.is_modified else ""
                         self.selection_label.configure(
-                            text=f"Selected Key: '{k.label}' ({k.key_id})  |  Switch: {k.switch_slot}  |  Actuation: {h_info.actuation_mm:.2f} mm  |  {rt_str}{mod_str}",
+                            text=t("Selected Key: '{label}' ({key_id})  |  Switch: {switch_slot}  |  Actuation: {actuation_mm:.2f} mm  |  {rt_str}{mod_str}", label=k.label, key_id=k.key_id, switch_slot=k.switch_slot, actuation_mm=h_info.actuation_mm, rt_str=rt_str, mod_str=mod_str),
                             text_color="#f4f4f5",
                         )
                     else:
                         self.selection_label.configure(
-                            text=f"Selected Key: '{k.label}' ({k.key_id})  |  Switch: {k.switch_slot}",
+                            text=t("Selected Key: '{label}' ({key_id})  |  Switch: {switch_slot}", label=k.label, key_id=k.key_id, switch_slot=k.switch_slot),
                             text_color="#f4f4f5",
                         )
                 elif self.controller.active_tab in ("dks", "macros"):
@@ -487,24 +416,24 @@ class KeyboardView(ctk.CTkFrame):
                         act_disp = ", ".join(act_names) if act_names else "None"
                         mod_str = " | [Modified]" if d_info.is_modified else ""
                         self.selection_label.configure(
-                            text=f"Selected Key: '{k.label}' ({k.key_id})  |  DKS Slot: #{d_info.dks_slot_index}  |  Actions: [{act_disp}]  |  Down: {d_info.make_value_1_mm:.1f}/{d_info.make_value_2_mm:.1f} mm{mod_str}",
+                            text=t("Selected Key: '{label}' ({key_id})  |  DKS Slot: #{dks_slot_index}  |  Actions: [{act_disp}]  |  Down: {make_value_1_mm:.1f}/{make_value_2_mm:.1f} mm{mod_str}", label=k.label, key_id=k.key_id, dks_slot_index=d_info.dks_slot_index, act_disp=act_disp, make_value_1_mm=d_info.make_value_1_mm, make_value_2_mm=d_info.make_value_2_mm, mod_str=mod_str),
                             text_color="#06b6d4",
                         )
                     else:
                         self.selection_label.configure(
-                            text=f"Selected Key: '{k.label}' ({k.key_id})  |  DKS: Inactive  |  Configure DKS in panel below",
+                            text=t("Selected Key: '{label}' ({key_id})  |  DKS: Inactive  |  Configure DKS in panel below", label=k.label, key_id=k.key_id),
                             text_color="#f4f4f5",
                         )
                 else:
                     color = matrix.get_led(slot) if matrix else (0, 0, 0)
                     hex_c = f"#{color[0]:02X}{color[1]:02X}{color[2]:02X}"
                     self.selection_label.configure(
-                        text=f"Selected Key: '{k.label}' ({k.key_id})  |  LED Slot: {k.led_slot} (0x{k.led_slot:02X})  |  Switch Slot: {k.switch_slot} (0x{k.switch_slot:02X})  |  Color: {hex_c}",
+                        text=t("Selected Key: '{label}' ({key_id})  |  LED Slot: {led_slot} (0x{led_slot2:02X})  |  Switch Slot: {switch_slot} (0x{switch_slot2:02X})  |  Color: {hex_c}", label=k.label, key_id=k.key_id, led_slot=k.led_slot, led_slot2=k.led_slot, switch_slot=k.switch_slot, switch_slot2=k.switch_slot, hex_c=hex_c),
                         text_color="#f4f4f5",
                     )
             else:
                 self.selection_label.configure(
-                    text=f"Selected LED Slot: {slot}",
+                    text=t("Selected LED Slot: {slot}", slot=slot),
                     text_color="#f4f4f5",
                 )
         elif len(sel_leds) > 1:
@@ -516,7 +445,7 @@ class KeyboardView(ctk.CTkFrame):
                 disp_labels = ", ".join(m_info.key_labels[:8])
                 more_str = f" ... (+{m_info.count - 8} more)" if m_info.count > 8 else ""
                 self.selection_label.configure(
-                    text=f"Selected: {m_info.count} keys ({disp_labels}{more_str})  |  Actuation: {act_str}  |  RT: {rt_str}{mod_str}  |  Click 'Apply to Selected'",
+                    text=t("Selected: {count} keys ({disp_labels}{more_str})  |  Actuation: {act_str}  |  RT: {rt_str}{mod_str}  |  Click 'Apply to Selected'", count=m_info.count, disp_labels=disp_labels, more_str=more_str, act_str=act_str, rt_str=rt_str, mod_str=mod_str),
                     text_color="#c084fc",
                 )
             else:
@@ -529,28 +458,28 @@ class KeyboardView(ctk.CTkFrame):
                 disp_labels = ", ".join(labels[:8])
                 more_str = f" ... (+{count - 8} more)" if count > 8 else ""
                 self.selection_label.configure(
-                    text=f"Selected: {count} keys ({disp_labels}{more_str})  |  Click color or 'Apply to Selected'",
+                    text=t("Selected: {count} keys ({disp_labels}{more_str})  |  Click color or 'Apply to Selected'", count=count, disp_labels=disp_labels, more_str=more_str),
                     text_color="#38bdf8",
                 )
         else:
             if self.controller.active_tab == "remap":
                 self.selection_label.configure(
-                    text="Click key on keyboard canvas to inspect and edit Remap Layer 1 binding",
+                    text=t("Click key on keyboard canvas to inspect and edit Remap Layer 1 binding"),
                     text_color="#a1a1aa",
                 )
             elif self.controller.active_tab == "hall":
                 self.selection_label.configure(
-                    text="Click key to select  |  Drag box to multi-select  |  Shift to add  |  Configure Hall / RT sliders below",
+                    text=t("Click key to select  |  Drag box to multi-select  |  Shift to add  |  Configure Hall / RT sliders below"),
                     text_color="#a1a1aa",
                 )
             elif self.controller.active_tab in ("dks", "macros"):
                 self.selection_label.configure(
-                    text="Click key on keyboard canvas to inspect and configure Dynamic Keystroke (DKS) below",
+                    text=t("Click key on keyboard canvas to inspect and configure Dynamic Keystroke (DKS) below"),
                     text_color="#a1a1aa",
                 )
             else:
                 self.selection_label.configure(
-                    text="Click key to select  |  Drag box to multi-select  |  Shift to add  |  Paint in Per-Key RGB tab",
+                    text=t("Click key to select  |  Drag box to multi-select  |  Shift to add  |  Paint in Per-Key RGB tab"),
                     text_color="#a1a1aa",
                 )
 
