@@ -4,6 +4,23 @@ All notable changes to the **IO by Red Square Type 84 Magnetic Black** reverse-e
 
 ---
 
+## [1.1.0] - 2026-11-29
+
+### Fixed
+* Profiles with the **Ripple Spread** effect no longer show "2 changes unsaved" after every apply
+  (firmware never reads back colour / colour mode for this effect; the written values are kept as baseline).
+* Visualizer preview draws arrow keys and full key labels.
+
+### Added
+* Keyboard picture shows the real per-key state: current bindings on L1 / Fn layer, actuation depth
+  colour scale, Rapid Trigger and DKS markers, dashed outline for unwritten changes.
+* Profiles sidebar: create, save, rename, delete and apply named profiles without file dialogs.
+* Russian / English interface with a header switch; plain-language "?" help for every setting and
+  a one-line description for every tab.
+* Standalone exe entry point: `type84-configurator.exe apply-profile <name>` for Phone Deck.
+
+---
+
 ## [1.0.0-rc1] - 2026-09-16
 
 First release candidate featuring complete hardware protocol support, a safe multi-tab GUI configurator, offline mock simulation, JSON profile management, and comprehensive diagnostic CLI tools.

@@ -48,7 +48,7 @@ This application completely replaces the proprietary vendor software, providing 
 * **OS**: Windows 10 / 11 (for direct USB HID communication via the Windows HID API).
   *(Mock Mode is supported on any operating system, including Linux and macOS).*
 * **Python**: 3.9 or newer.
-* **Dependencies**: `customtkinter`, `hidapi`, `setuptools`.
+* **Dependencies**: `customtkinter`, `hidapi`, `pillow`, `opencv-python` (Visualizer), `setuptools`.
 
 ---
 
@@ -93,18 +93,40 @@ kb-re gui --mock
 
 ## Working with Profiles
 
-1. **Connection**:
-   * Click **`Connect USB`** to communicate with physical hardware, or **`Connect Mock`** for simulation mode.
-2. **Editing**:
-   * Switch between configuration tabs and customize parameters.
-   * The status bar at the bottom tracks uncommitted edits (`Unsaved changes`).
-3. **Discarding Changes**:
-   * Click **`Discard Changes`** in the bottom-right corner to revert all pending edits to the device baseline.
-4. **Export & Import**:
-   * **`Save Profile...`** — Exports current settings to a `.json` profile file.
-   * **`Load Profile...`** — Imports a saved JSON profile and stages it for review.
-5. **Applying to Hardware**:
-   * Click **`Apply Changes`**. Review the preflight dry-run plan in the confirmation modal, then confirm to commit.
+1. **Connection**: click **`Connect USB`** for the keyboard, or **`Demo mode`** to explore without hardware.
+2. **Interface language**: the **RU / EN** switch in the header (remembered between runs).
+3. **Reading the keyboard picture**: it shows the real state of every key for the open tab —
+   *Key Remap*: big = what the key sends now, small = factory key, crossed = disabled (L1 / Fn layer);
+   *Hall*: actuation depth in mm on each key (light = sensitive, dark = stiff), `RT` = Rapid Trigger;
+   *DKS*: keys with DKS. A dashed amber outline means the change is not written to the keyboard yet.
+   Every setting has a **?** with a plain-language explanation.
+4. **Profiles sidebar** (files in the `profiles` folder next to the app):
+   * **New** — save the current settings as a profile; **Save** — overwrite the selected one;
+   * click a profile to open it for editing, **Apply to keyboard** to write it (you see the changes first);
+   * **Rename / Delete**; **Import... / Export...** for JSON files elsewhere on disk.
+5. **Applying**: **`Apply Changes`** shows the dry-run plan, then writes and verifies by readback.
+   **`Discard Changes`** returns to what the keyboard has.
+
+### Phone Deck / Stream Deck
+
+Apply a profile without opening the window (same safety pipeline, exit code + optional JSON result):
+
+```powershell
+type84-configurator.exe apply-profile OSU --result result.json
+```
+
+A bare name is looked up in the `profiles` folder next to the exe; a full path also works.
+With the Python package installed: `kb-re apply-profile profiles/OSU.json`.
+Exit codes: 0 applied / already set, 2 keyboard not found, 3 busy (configurator open), 4 bad profile, 5 write failed.
+
+### Building the exe
+
+```powershell
+pip install pyinstaller
+python -m PyInstaller --noconfirm type84-configurator.spec
+```
+
+The result is `dist/type84-configurator.exe`; put a `profiles` folder next to it.
 
 ---
 

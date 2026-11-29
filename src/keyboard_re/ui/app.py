@@ -89,7 +89,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument(
         "--version",
         action="version",
-        version="type84-gui 1.0.0-rc1 (CB-1/CB-3/RGB-Global verified)",
+        version="type84-gui 1.1.0",
     )
     parser.add_argument("--mock", action="store_true", help="Launch GUI with mock device pre-connected")
     args = parser.parse_args(argv)
