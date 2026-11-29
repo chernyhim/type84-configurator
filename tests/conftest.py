@@ -16,6 +16,8 @@ if sys.platform == "win32":
 import tempfile
 
 os.environ["TYPE84_SETTINGS_DIR"] = tempfile.mkdtemp(prefix="type84-test-settings-")
+# ...and never the real profiles folder (Phone Deck reads it).
+os.environ["TYPE84_PROFILES_DIR"] = tempfile.mkdtemp(prefix="type84-test-profiles-")
 
 import pytest
 

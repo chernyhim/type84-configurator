@@ -146,8 +146,13 @@ class AppController:
         profile_manager: Optional[ProfileManager] = None,
         default_capture_path: Optional[Path] = None,
         device_lock_factory: Callable[[], DeviceLock] = DeviceLock,
+        profile_library: Optional["ProfileLibrary"] = None,
     ) -> None:
+        from keyboard_re.profile_library import ProfileLibrary
+
         self.profile_manager = profile_manager or ProfileManager()
+        self.profile_library = profile_library or ProfileLibrary()
+        self.active_profile_name: Optional[str] = None
         self._device_lock_factory = device_lock_factory
         self._device_lock: Optional[DeviceLock] = None
         import sys
@@ -339,6 +344,39 @@ class AppController:
         self.recalculate_diff()
         self._notify()
         return loaded
+
+    # Named profiles (sidebar) ---------------------------------------------
+    def load_named_profile(self, name: str) -> Profile:
+        """Load a named profile into the working profile (nothing is written yet)."""
+        profile = self.profile_library.load(name)
+        self.working_profile = profile
+        self.active_profile_name = self.profile_library.path_for(name).stem
+        self.recalculate_diff()
+        self._notify()
+        return profile
+
+    def save_named_profile(self, name: str, create: bool = False) -> None:
+        """Store the working profile under `name` (create=True refuses to overwrite)."""
+        if not self.working_profile:
+            raise RuntimeError("No settings to save: connect to the keyboard first")
+        if create:
+            entry = self.profile_library.create(name, self.working_profile)
+        else:
+            entry = self.profile_library.save(name, self.working_profile)
+        self.active_profile_name = entry.name
+        self._notify()
+
+    def rename_named_profile(self, old: str, new: str) -> None:
+        entry = self.profile_library.rename(old, new)
+        if self.active_profile_name == old:
+            self.active_profile_name = entry.name
+        self._notify()
+
+    def delete_named_profile(self, name: str) -> None:
+        self.profile_library.delete(name)
+        if self.active_profile_name == name:
+            self.active_profile_name = None
+        self._notify()
 
     def list_saved_profiles(self) -> List[Dict[str, Any]]:
         """List metadata summaries for all profiles stored in profile_manager directory."""
